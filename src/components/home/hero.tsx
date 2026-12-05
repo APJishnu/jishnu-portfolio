@@ -1,6 +1,9 @@
 import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import Image from "next/image";
 
+import { siLaravel, siNextdotjs, siNodedotjs, siReact, siTypescript } from "simple-icons";
+
+import { LocalTime } from "@/components/home/local-time";
 import { JsonView } from "@/components/response/json-view";
 import { experience } from "@/content/experience";
 import { profile } from "@/content/profile";
@@ -9,6 +12,7 @@ import { formatBytes, jsonBytes, profileResponse } from "@/lib/api";
 import { monthsBetween } from "@/lib/dates";
 
 const REQUEST = "/api/jishnu";
+const orbit = [siNextdotjs, siReact, siTypescript, siNodedotjs, siLaravel];
 
 export function Hero() {
   const data = profileResponse();
@@ -75,25 +79,39 @@ export function Hero() {
 
       <div className="hero-visual" data-tilt>
         <span className="hero-glow" aria-hidden="true" />
-        <span className="hero-plate" aria-hidden="true" />
-        <div className="hero-photo">
-          <Image
-            src={profile.photo.src}
-            alt={profile.photo.alt}
-            width={1254}
-            height={1254}
-            priority
-            sizes="(min-width: 1024px) 560px, 92vw"
-          />
+        <div className="hero-orbit" aria-hidden="true">
+          <span className="orbit-ring" />
+          {orbit.map((icon, i) => (
+            <span key={icon.slug} className="orbit-item" style={{ ["--a" as string]: `${i * (360 / orbit.length)}deg` }}>
+              <span className="orbit-logo" style={{ ["--brand" as string]: icon.hex === "000000" ? "var(--fg)" : `#${icon.hex}` }}>
+                <svg viewBox="0 0 24 24">
+                  <path d={icon.path} />
+                </svg>
+              </span>
+            </span>
+          ))}
+        </div>
+        <div className="hero-frame">
+          <div className="hero-photo">
+            <Image
+              src={profile.photo.src}
+              alt={profile.photo.alt}
+              width={1254}
+              height={1254}
+              priority
+              sizes="(min-width: 1024px) 440px, 80vw"
+            />
+          </div>
         </div>
 
         {revalo?.liveUrl && (
-          <a className="float-chip" href={revalo.liveUrl} target="_blank" rel="noreferrer">
+          <a className="float-chip chip-live" href={revalo.liveUrl} target="_blank" rel="noreferrer">
             <span className="pill-dot" aria-hidden="true" />
             {revalo.title} is live
             <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         )}
+        <LocalTime />
 
         <figure className="api-card" aria-label="The start of the JSON response from /api/jishnu">
           <div className="api-card-bar">

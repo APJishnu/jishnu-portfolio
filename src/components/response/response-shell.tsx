@@ -68,7 +68,16 @@ export function ResponseShell({ id, index, path, bytes, title, lead, layout = "s
     <section id={id} ref={rootRef} className={`section section-${layout} container ${className}`} aria-labelledby={`${id}-title`} data-reveal>
       <header className="section-head">
         {index && <span className="section-index" aria-hidden="true">{index}</span>}
-        <h2 className="section-title" id={`${id}-title`}>{title}</h2>
+        <h2 className="section-title" id={`${id}-title`}>
+          {typeof title === "string"
+            ? title.split(" ").map((word, i, all) => (
+                <span key={i} className="word">
+                  <span style={{ ["--w" as string]: i }}>{word}</span>
+                  {i < all.length - 1 ? " " : ""}
+                </span>
+              ))
+            : title}
+        </h2>
         {lead && <p className="section-lead">{lead}</p>}
         <div className="req-mini">
           <span className="req-method">GET</span>

@@ -35,7 +35,7 @@ const shortName = (s: Skill) => short[s] ?? s;
 export function Highlights() {
   return (
     <section className="highlights container" aria-label="Tech stack and focus areas">
-      <div className="hl-card hl-stack" data-reveal>
+      <div className="hl-card hl-stack" data-reveal data-spotlight>
         <div className="hl-head">
           <h2 className="hl-title">
             <Layers size={20} aria-hidden="true" /> Tech stack
@@ -63,7 +63,7 @@ export function Highlights() {
         </ul>
       </div>
 
-      <div className="hl-card hl-focus" data-reveal>
+      <div className="hl-card hl-focus" data-reveal data-spotlight>
         <div className="hl-head">
           <h2 className="hl-title">
             <Crosshair size={20} aria-hidden="true" /> Focus areas
