@@ -263,18 +263,7 @@ html:not(.js) .section-index::after,
     padding-top: 28px;
   }
   .hero-visual {
-    max-width: 440px;
-    padding-bottom: 0;
-  }
-  /* On touch sizes the API card sits under the portrait and only tucks over its
-     bottom edge, so it never covers the face (also while scrolling). */
-  .api-card {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    justify-self: end;
-    width: min(360px, 92%);
-    margin-top: -64px;
+    max-width: 480px;
   }
 
   /* ── Work cards ── */
@@ -479,42 +468,21 @@ html:not(.js) .section-index::after,
     height: 56px;
   }
   .hero-visual {
-    padding: 28px 0 0;
+    --card-w: 92%;
+    padding-top: 4px;
   }
   .hero-frame {
-    width: 70%;
-    margin-top: 28px;
+    width: 100%;
   }
-  .hero-orbit {
-    width: 90%;
-    margin-left: -45%;
+  .frame-file {
+    display: none;
   }
-  .hero-frame {
-    --par-slow: 24px;
+  .frame-foot {
+    padding-inline: 10px;
   }
-  .orbit-logo {
-    top: -18px;
-    width: 36px;
-    height: 36px;
-    margin-left: -18px;
-    border-radius: 11px;
-  }
-  .orbit-logo svg {
-    width: 18px;
-    height: 18px;
-  }
-  .float-chip {
-    min-height: 40px;
-    padding: 0 12px;
-    font-size: 0.8125rem;
-  }
-  .chip-live {
-    top: 40%;
-    left: 0;
-  }
-  .chip-time {
-    top: 14%;
-    right: 0;
+  .frame-stack li {
+    width: 28px;
+    height: 28px;
   }
   .tech-grid {
     gap: 8px;

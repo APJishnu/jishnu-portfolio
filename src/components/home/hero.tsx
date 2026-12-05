@@ -79,19 +79,20 @@ export function Hero() {
 
       <div className="hero-visual" data-tilt>
         <span className="hero-glow" aria-hidden="true" />
-        <div className="hero-orbit" aria-hidden="true">
-          <span className="orbit-ring" />
-          {orbit.map((icon, i) => (
-            <span key={icon.slug} className="orbit-item" style={{ ["--a" as string]: `${i * (360 / orbit.length)}deg` }}>
-              <span className="orbit-logo" style={{ ["--brand" as string]: icon.hex === "000000" ? "var(--fg)" : `#${icon.hex}` }}>
-                <svg viewBox="0 0 24 24">
-                  <path d={icon.path} />
-                </svg>
-              </span>
-            </span>
-          ))}
-        </div>
+
+        {/* A camera viewfinder: status bar, the portrait with corner marks and a pixel grid, then a stack strip. */}
         <div className="hero-frame">
+          <div className="frame-bar">
+            <span className="frame-rec" aria-hidden="true">
+              <span className="pill-dot" />
+              LIVE
+            </span>
+            <span className="frame-file" aria-hidden="true">
+              jishnu.jpg
+            </span>
+            <LocalTime />
+          </div>
+
           <div className="hero-photo">
             <Image
               src={profile.photo.src}
@@ -99,20 +100,46 @@ export function Hero() {
               width={1254}
               height={1254}
               priority
-              sizes="(min-width: 1024px) 440px, 80vw"
+              sizes="(min-width: 1024px) 460px, 92vw"
             />
+            <span className="frame-grid" aria-hidden="true" />
+            <span className="frame-scan" aria-hidden="true" />
+            <span className="frame-corners" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="frame-focus" aria-hidden="true" />
+            <span className="frame-meta" aria-hidden="true">
+              <span>AF · locked</span>
+              <span>1254 × 1254</span>
+            </span>
+          </div>
+
+          <div className="frame-foot">
+            <ul className="frame-stack" aria-label="Main stack">
+              {orbit.map((icon) => (
+                <li key={icon.slug} title={icon.title} style={{ ["--brand" as string]: icon.hex === "000000" ? "var(--fg)" : `#${icon.hex}` }}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={icon.path} />
+                  </svg>
+                  <span className="sr-only">{icon.title}</span>
+                </li>
+              ))}
+            </ul>
+            {revalo?.liveUrl && (
+              <a className="frame-live" href={revalo.liveUrl} target="_blank" rel="noreferrer">
+                <span className="pill-dot" aria-hidden="true" />
+                {revalo.title} is live
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
 
-        {revalo?.liveUrl && (
-          <a className="float-chip chip-live" href={revalo.liveUrl} target="_blank" rel="noreferrer">
-            <span className="pill-dot" aria-hidden="true" />
-            {revalo.title} is live
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
-        )}
-        <LocalTime />
-
+        {/* the card hangs below the frame, joined by a connector — it never covers the portrait */}
+        <span className="frame-link" aria-hidden="true" />
         <figure className="api-card" aria-label="The start of the JSON response from /api/jishnu">
           <div className="api-card-bar">
             <span className="req-method">GET</span>

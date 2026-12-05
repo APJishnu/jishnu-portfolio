@@ -670,21 +670,21 @@ html[data-intro] .hero-stat {
   animation-delay: calc(0.35s + var(--s) * 90ms);
 }
 
-/* the visual: an arch portrait inside an orbit of the stack, with chips and the
-   API card floating at different depths. Pointer moves layers by depth (--d),
-   scrolling pulls them apart (scroll-driven, see "Hero parallax" below).       */
+/* the visual: a camera-viewfinder frame around the portrait, and the API card
+   hanging below it on a connector. The card never overlaps the photo, at any
+   size, while tilting or while scrolling (the whole visual moves as one).     */
 .hero-visual {
   --rx: 0deg;
   --ry: 0deg;
   --mx: 0;
   --my: 0;
+  --card-w: 84%;
   position: relative;
   display: grid;
-  justify-items: center;
   width: 100%;
-  max-width: 520px;
+  max-width: 500px;
   justify-self: center;
-  padding: 48px 0 120px;
+  padding: 8px 0 0;
   perspective: 1200px;
 }
 .hero-visual > * {
@@ -697,154 +697,276 @@ html[data-intro] .hero-stat {
 .hero-glow {
   --d: -12;
   position: absolute;
-  inset: 0 0 10%;
+  inset: 0 0 30%;
   z-index: -1;
-  background:
-    radial-gradient(42% 42% at 50% 38%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
-    radial-gradient(30% 30% at 78% 70%, color-mix(in srgb, var(--g3) 24%, transparent), transparent 70%);
-  animation: drift 14s ease-in-out infinite alternate;
+  background: radial-gradient(46% 46% at 50% 40%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%);
   pointer-events: none;
 }
-.hero-orbit {
-  --d: -18;
-  --r: 50%;
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  width: 104%;
-  aspect-ratio: 1;
-  margin-left: -52%;
-  pointer-events: none;
-}
-.orbit-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent, var(--accent), transparent 30%, var(--g3) 55%, transparent 70%);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
-  opacity: 0.55;
-  animation: spin 24s linear infinite;
-}
-.orbit-item {
-  position: absolute;
-  inset: 0;
-  rotate: var(--a);
-  animation: spin 48s linear infinite;
-}
-.orbit-logo {
-  position: absolute;
-  top: -22px;
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-left: -22px;
-  border-radius: 14px;
-  background: var(--raised);
-  box-shadow: var(--shadow-md);
-  /* keep the logo upright while its arm turns */
-  rotate: calc(-1 * var(--a));
-  animation: spin 48s linear infinite reverse;
-}
-.orbit-logo svg {
-  width: 22px;
-  height: 22px;
-  fill: var(--brand);
-}
+
 .hero-frame {
-  --d: 10;
+  --d: 6;
   position: relative;
-  width: 78%;
-  margin-top: 40px;
-}
-.hero-photo {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  border-radius: 999px 999px 32px 32px;
-  overflow: hidden;
-  background: linear-gradient(180deg, var(--sunken), color-mix(in srgb, var(--accent) 22%, var(--sunken)));
+  width: 92%;
+  justify-self: start;
+  border-radius: 18px;
+  background: var(--raised);
   box-shadow:
-    0 0 0 6px color-mix(in srgb, var(--raised) 70%, transparent),
+    0 0 0 1px var(--line-strong),
     var(--shadow-lg);
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   transition: transform 0.6s var(--ease);
 }
-.hero-photo::after {
-  /* a soft gradient tint at the foot so the portrait sits in the palette */
-  content: "";
-  position: absolute;
-  inset: 55% 0 0;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 28%, transparent));
-  mix-blend-mode: multiply;
-  pointer-events: none;
+.hero-visual.is-tilting .hero-frame {
+  transition-duration: 0.12s;
+}
+.frame-bar,
+.frame-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.frame-bar {
+  height: 38px;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.frame-rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--fg);
+}
+.frame-file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.frame-time {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.frame-time b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.hero-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--sunken);
 }
 .hero-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 12%;
-  scale: 1.12;
-  transform-origin: 50% 0;
+  object-position: 50% 28%;
 }
-.hero-visual.is-tilting .hero-photo {
-  transition-duration: 0.12s;
-}
-.float-chip {
+/* a faint pixel grid, strongest at the edges */
+.frame-grid {
   position: absolute;
-  z-index: 2;
+  inset: 0;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgb(255 255 255 / 0.09) 1px, transparent 1px) 0 0 / 28px 28px;
+  -webkit-mask: radial-gradient(70% 70% at 50% 42%, transparent 45%, #000);
+  mask: radial-gradient(70% 70% at 50% 42%, transparent 45%, #000);
+  pointer-events: none;
+}
+/* one accent scan line sweeping down every few seconds */
+.frame-scan {
+  /* full-height layer whose bottom edge is the line; sliding it down sweeps the line top → bottom */
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 78%, color-mix(in srgb, var(--accent) 18%, transparent) 97%, var(--accent));
+  opacity: 0;
+  transform: translateY(-100%);
+  animation: frame-scan 6s cubic-bezier(0.45, 0, 0.25, 1) 1.2s infinite;
+  pointer-events: none;
+}
+@keyframes frame-scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.8;
+  }
+  40% {
+    transform: translateY(0);
+    opacity: 0.6;
+  }
+  41%,
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+/* viewfinder corner marks */
+.frame-corners i {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 0 solid var(--accent);
+  pointer-events: none;
+}
+.frame-corners i:nth-child(1) {
+  top: 14px;
+  left: 14px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 6px;
+}
+.frame-corners i:nth-child(2) {
+  top: 14px;
+  right: 14px;
+  border-width: 2px 2px 0 0;
+  border-top-right-radius: 6px;
+}
+.frame-corners i:nth-child(3) {
+  bottom: 14px;
+  left: 14px;
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 6px;
+}
+.frame-corners i:nth-child(4) {
+  bottom: 14px;
+  right: 14px;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 6px;
+}
+/* a focus box locked on the face */
+.frame-focus {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  width: 34%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 4px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) 0 0 / 12px 12px no-repeat,
+    linear-gradient(#000 0 0) 100% 0 / 12px 12px no-repeat,
+    linear-gradient(#000 0 0) 0 100% / 12px 12px no-repeat,
+    linear-gradient(#000 0 0) 100% 100% / 12px 12px no-repeat;
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 12px 12px no-repeat,
+    linear-gradient(#000 0 0) 100% 0 / 12px 12px no-repeat,
+    linear-gradient(#000 0 0) 0 100% / 12px 12px no-repeat,
+    linear-gradient(#000 0 0) 100% 100% / 12px 12px no-repeat;
+  animation: frame-focus 0.9s var(--ease) 0.5s both;
+  pointer-events: none;
+}
+@keyframes frame-focus {
+  from {
+    scale: 1.5;
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+.frame-meta {
+  position: absolute;
+  left: 46px;
+  right: 46px;
+  bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.85);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+
+.frame-foot {
+  justify-content: space-between;
+  min-height: 48px;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.frame-stack {
+  display: flex;
+  gap: 4px;
+}
+.frame-stack li {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--sunken);
+}
+.frame-stack svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--brand);
+}
+.frame-live {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--raised) 90%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: var(--shadow-md);
-  font-size: 0.875rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
   font-weight: 600;
-  white-space: nowrap;
-  animation: float 6s ease-in-out infinite;
-}
-.float-chip svg {
-  color: var(--accent);
-}
-.chip-live {
-  --d: 28;
-  top: 34%;
-  left: -2%;
-}
-.chip-live:hover {
-  color: var(--accent);
-}
-.chip-time {
-  --d: 22;
-  top: 16%;
-  right: -2%;
-  font-weight: 500;
-  color: var(--muted);
-  animation-delay: -3s;
-}
-.chip-time b {
   color: var(--fg);
-  font-family: var(--font-mono);
-  font-weight: 600;
+  white-space: nowrap;
 }
-.api-card {
-  --d: 36;
+.frame-live svg {
+  color: var(--accent);
+}
+.frame-live:hover {
+  color: var(--accent);
+}
+
+/* dashed connector from the frame down to the card */
+.frame-link {
+  --d: 8;
+  position: relative;
+  justify-self: end;
+  width: 0;
+  height: 24px;
+  margin-right: calc(var(--card-w) - 40px);
+  border-left: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.frame-link::before,
+.frame-link::after {
+  content: "";
   position: absolute;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.frame-link::before {
+  top: -4px;
+}
+.frame-link::after {
+  bottom: -4px;
+}
+
+.api-card {
+  --d: 10;
+  position: relative;
   z-index: 3;
-  right: -4%;
-  bottom: 0;
-  width: min(330px, 74%);
-  border-radius: 20px;
+  justify-self: end;
+  width: var(--card-w);
+  border-radius: 18px;
   background: color-mix(in srgb, var(--raised) 94%, transparent);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  box-shadow: var(--shadow-lg);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-lg);
   overflow: hidden;
 }
 .api-card-bar {
@@ -3281,11 +3403,6 @@ html[data-intro] .hero-json .j-line::after {
     filter: blur(4px);
   }
 }
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @keyframes ring {
   0% {
     transform: scale(1);
@@ -3303,19 +3420,6 @@ html[data-intro] .hero-json .j-line::after {
   }
   to {
     background-position: 100% 50%;
-  }
-}
-@keyframes drift {
-  from {
-    transform: translate3d(-3%, -2%, 0);
-  }
-  to {
-    transform: translate3d(2%, 3%, 0);
-  }
-}
-@keyframes float {
-  50% {
-    transform: translateY(-8px);
   }
 }
 @keyframes char-in {
@@ -3550,23 +3654,11 @@ html[data-intro] .hero-json .j-line::after {
       animation-timeline: scroll(root block);
       animation-range: 0 90vh;
     }
-    .hero-frame {
+    /* the frame and card move together, so the card can never slide over the photo */
+    .hero-visual {
       animation: par-slow linear both;
       animation-timeline: scroll(root block);
       animation-range: 0 100vh;
-    }
-    .hero-orbit {
-      animation: par-orbit linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 100vh;
-    }
-    /* the API card only drifts where it sits beside the face, never over it */
-    @media (min-width: 1024px) {
-      .api-card {
-        animation: par-fast linear both;
-        animation-timeline: scroll(root block);
-        animation-range: 0 100vh;
-      }
     }
     .reqlog-big {
       animation: par-marquee linear both;
@@ -3597,16 +3689,6 @@ html[data-intro] .hero-json .j-line::after {
 @keyframes par-slow {
   to {
     transform: translateY(var(--par-slow, 72px)) scale(0.96);
-  }
-}
-@keyframes par-orbit {
-  to {
-    transform: translateY(40px) rotate(30deg) scale(1.08);
-  }
-}
-@keyframes par-fast {
-  to {
-    transform: translateY(-110px);
   }
 }
 @keyframes par-marquee {

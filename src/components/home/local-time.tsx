@@ -1,6 +1,5 @@
 "use client";
 
-import { Clock3 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const fmt = () =>
@@ -15,11 +14,8 @@ export function LocalTime() {
     return () => window.clearInterval(t);
   }, []);
   return (
-    <span className="float-chip chip-time">
-      <Clock3 size={15} aria-hidden="true" />
-      <span>
-        <b suppressHydrationWarning>{time ?? "--:--"}</b> IST in Kerala
-      </span>
+    <span className="frame-time">
+      <b suppressHydrationWarning>{time ?? "--:--"}</b> IST
     </span>
   );
 }
