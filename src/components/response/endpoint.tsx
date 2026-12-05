@@ -1,21 +1,20 @@
 import type { ReactNode } from "react";
 
-import { formatBytes, jsonBytes } from "@/lib/api";
 import { ResponseShell } from "./response-shell";
 
 interface EndpointProps {
   id: string;
   index?: string;
-  path: string;
-  /** Only used here, to report the response size in the request line. */
-  data: unknown;
-  title: ReactNode;
+  title: string;
   lead?: ReactNode;
   layout?: "side" | "stack";
   className?: string;
+  /** Adds the "View as JSON" toggle (Work section only). */
+  api?: { path: string };
   children: ReactNode;
 }
 
-export function Endpoint({ data, ...props }: EndpointProps) {
-  return <ResponseShell bytes={formatBytes(jsonBytes(data))} {...props} />;
+/** A home-page section. The API metaphor lives only in the hero card and Work's JSON toggle. */
+export function Endpoint(props: EndpointProps) {
+  return <ResponseShell {...props} />;
 }
