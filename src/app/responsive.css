@@ -22,10 +22,6 @@ html {
 body {
   overflow-x: clip;
 }
-.timeline {
-  overflow-x: clip;
-  overflow-clip-margin: 16px;
-}
 a,
 button {
   touch-action: manipulation;
@@ -129,23 +125,6 @@ html:not(.js) .section-index::after,
   }
 }
 
-/* ───────────── [all] Experience: cards slide in, the dot pops ───────────── */
-.js .tl-item[data-reveal] > .tl-card {
-  transition-delay: 0.12s;
-}
-.js .tl-item[data-reveal]:not(.is-visible) > :not(.tl-dot) {
-  transform: translateX(28px);
-}
-.js .tl-item[data-reveal]:not(.is-visible) > .tl-dot {
-  opacity: 0;
-  transform: scale(0.2);
-}
-.js .tl-item[data-reveal] > .tl-dot {
-  transition:
-    opacity 0.4s var(--ease),
-    transform 0.6s var(--spring);
-}
-
 /* ───────────── [all] Stack: chips pop in one after another ───────────── */
 .js .section:not(.is-visible) .skill-list li {
   opacity: 0;
@@ -159,6 +138,20 @@ html:not(.js) .section-index::after,
 .stack-sheet,
 .tabbar {
   display: none;
+}
+
+/* Wide tablets (iPad Air and up): the hero keeps two columns. */
+@media (min-width: 820px) and (max-width: 1023px) {
+  .hero.hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 32px;
+  }
+  .hero-name {
+    font-size: 4rem;
+  }
+  .hero-stat dt {
+    font-size: 0.8125rem;
+  }
 }
 
 /* ═════════════════════════ Touch-sized screens (< 1024px) ═════════════════════════ */
@@ -270,7 +263,18 @@ html:not(.js) .section-index::after,
     padding-top: 28px;
   }
   .hero-visual {
-    max-width: 460px;
+    max-width: 440px;
+    padding-bottom: 0;
+  }
+  /* On touch sizes the API card sits under the portrait and only tucks over its
+     bottom edge, so it never covers the face (also while scrolling). */
+  .api-card {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    justify-self: end;
+    width: min(360px, 92%);
+    margin-top: -64px;
   }
 
   /* ── Work cards ── */
@@ -419,27 +423,6 @@ html:not(.js) .section-index::after,
     align-items: start;
   }
 
-  .timeline {
-    padding-left: 40px;
-  }
-  .tl-dot {
-    left: -40px;
-  }
-  .timeline::before,
-  .timeline::after {
-    left: 7px;
-  }
-  .tl-item {
-    grid-template-columns: 136px minmax(0, 1fr);
-    column-gap: 24px;
-    align-items: start;
-  }
-  .tl-when {
-    flex-direction: column;
-    gap: 2px;
-    padding-top: 2px;
-  }
-
   .stack-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 40px;
@@ -489,17 +472,49 @@ html:not(.js) .section-index::after,
   .hero-stat dt {
     font-size: 0.8125rem;
   }
-  .hero-visual {
-    padding: 20px 4px 96px 24px;
+  .nav-shell {
+    padding-inline: 12px;
   }
-  .hero-plate {
-    inset: 40px 0 72px 40px;
+  .nav-inner {
+    height: 56px;
+  }
+  .hero-visual {
+    padding: 28px 0 0;
+  }
+  .hero-frame {
+    width: 70%;
+    margin-top: 28px;
+  }
+  .hero-orbit {
+    width: 90%;
+    margin-left: -45%;
+  }
+  .hero-frame {
+    --par-slow: 24px;
+  }
+  .orbit-logo {
+    top: -18px;
+    width: 36px;
+    height: 36px;
+    margin-left: -18px;
+    border-radius: 11px;
+  }
+  .orbit-logo svg {
+    width: 18px;
+    height: 18px;
   }
   .float-chip {
-    top: 36px;
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 0.8125rem;
   }
-  .api-card {
-    width: 88%;
+  .chip-live {
+    top: 40%;
+    left: 0;
+  }
+  .chip-time {
+    top: 14%;
+    right: 0;
   }
   .tech-grid {
     gap: 8px;
@@ -566,13 +581,6 @@ html:not(.js) .section-index::after,
     flex: none;
   }
 
-  .tl-card {
-    padding: 20px;
-  }
-  .tl-foot {
-    flex-direction: column;
-    align-items: flex-start;
-  }
 
 
   .contact-email {
@@ -615,9 +623,6 @@ html:not(.js) .section-index::after,
   .text-link:active,
   .contact-address:active {
     opacity: 0.7;
-  }
-  .tl-card:active {
-    border-color: var(--line-strong);
   }
 }
 
@@ -699,16 +704,6 @@ html:not(.js) .section-index::after,
   }
 }
 
-/* Timeline cards rise in as they enter (touch sizes). */
-@supports (animation-timeline: view()) {
-  @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-    .tl-card {
-      animation: card-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
-  }
-}
 
 /* ═════════════════════════ Keyframes ═════════════════════════ */
 @keyframes progress {
@@ -759,8 +754,7 @@ html:not(.js) .section-index::after,
 @media (prefers-reduced-motion: reduce) {
   .scroll-progress,
   .panel,
-  .panel::after,
-  .tl-card {
+  .panel::after {
     animation: none !important;
   }
   .scroll-progress {
@@ -769,7 +763,6 @@ html:not(.js) .section-index::after,
   .section-index::after {
     transform: scaleX(1);
   }
-  .js .tl-item[data-reveal]:not(.is-visible) > *,
   .js .section:not(.is-visible) .skill-list li {
     opacity: 1;
     transform: none;
