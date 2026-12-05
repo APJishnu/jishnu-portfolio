@@ -10,8 +10,7 @@ export function CopyEmail() {
   return (
     <button
       type="button"
-      className="btn btn-primary copy-btn"
-      data-magnetic
+      className="btn btn-ghost copy-btn"
       onClick={async () => {
         if (!(await copyEmail())) return;
         setDone(true);

@@ -7,7 +7,6 @@ import { Architecture, Flow, KindBadge } from "@/components/projects/parts";
 import { Endpoint } from "@/components/response/endpoint";
 import { ProjectVisual } from "@/components/visuals/project-visual";
 import { getProject, projects } from "@/content/projects";
-import { projectResponse } from "@/lib/api";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -57,7 +56,7 @@ export default async function CaseStudy({ params }: Props) {
         <h1 className="case-title">{project.title}</h1>
         <p className="case-tagline">{project.tagline}</p>
         {project.liveUrl && (
-          <a className="btn btn-primary" href={project.liveUrl} target="_blank" rel="noreferrer" data-magnetic>
+          <a className="btn btn-primary" href={project.liveUrl} target="_blank" rel="noreferrer">
             Live site <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         )}
@@ -67,7 +66,7 @@ export default async function CaseStudy({ params }: Props) {
         <ProjectVisual project={project} priority sizes="(min-width: 1200px) 1200px, 94vw" />
       </div>
 
-      <Endpoint id="overview" path={`/api/projects/${project.slug}`} data={projectResponse(project.slug)} title="Overview" layout="stack">
+      <Endpoint id="overview" title="Overview" layout="stack">
         <div className="case-grid">
           <section>
             <h3 className="label">Problem</h3>
