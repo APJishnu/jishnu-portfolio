@@ -51,50 +51,56 @@ export const RIDGES = {
   far: "M0 590 L70 560 L150 578 L240 528 L330 566 L420 520 L520 560 L610 536 L700 570 L800 522 L900 556 L990 514 L1090 552 L1180 510 L1280 548 L1360 524 L1440 546 V900 H0 Z",
   mid: "M0 650 L90 604 L190 636 L300 568 L400 624 L500 590 L610 648 L720 606 L830 662 L940 628 L1040 668 L1140 640 L1240 676 L1340 650 L1440 670 V900 H0 Z",
   near: "M0 742 L120 690 L250 726 L370 676 L500 738 L630 704 L760 756 L900 722 L1030 770 L1160 748 L1300 780 L1440 760 V900 H0 Z",
-  rock: "M860 900 L905 800 L948 772 L990 742 L1032 716 L1068 676 L1104 652 L1146 640 L1196 646 L1236 664 L1282 700 L1330 728 L1386 748 L1440 760 V900 Z",
+  rock: "M860 900 L905 800 L948 772 L990 742 L1016 712 L1022 686 L1094 684 L1112 662 L1140 646 L1172 642 L1214 645 L1250 664 L1290 700 L1336 728 L1388 748 L1440 760 V900 Z",
 };
 
-/** A seated developer with a laptop on his knees, facing left, back-lit by the sun. Local origin = seat. */
+/**
+ * A seated developer facing left: hunched toward a laptop on his raised knee,
+ * backpack on, back-lit by the sun. Local origin = where he sits on the rock;
+ * his foot rests on the ledge 28 units lower.
+ */
 function FigureShape() {
   return (
     <>
       {/* backpack */}
-      <path d="M10 -134 C32 -142 52 -130 54 -108 L57 -48 C57 -36 47 -29 34 -30 L14 -32 Z" />
-      {/* torso / hoodie, leaning toward the screen */}
-      <path d="M-26 -126 C-16 -138 8 -142 21 -133 C27 -108 27 -70 23 -32 L19 0 L-30 0 C-32 -40 -36 -94 -26 -126 Z" />
-      {/* neck, head and curly hair */}
-      <path d="M-11 -138 L-1 -138 L1 -124 L-13 -124 Z" />
-      <circle cx="-8" cy="-152" r="16" />
-      <path d="M-25 -154 C-28 -172 -12 -184 4 -179 C16 -175 22 -165 17 -150 C13 -158 2 -163 -10 -161 C-16 -160 -22 -158 -25 -154 Z" />
-      <circle cx="-20" cy="-166" r="6" />
-      <circle cx="-8" cy="-174" r="6.5" />
-      <circle cx="6" cy="-172" r="6" />
-      <circle cx="14" cy="-162" r="5.5" />
-      {/* thigh up to the knee, then the shin down to the foot */}
-      <path d="M-30 -20 L-66 -56 C-74 -63 -88 -55 -83 -44 L-58 -8 L-20 4 Z" />
-      <path d="M-86 -48 L-70 -50 L-70 32 L-54 38 L-54 47 L-91 45 L-88 30 Z" />
-      {/* arm reaching to the keyboard */}
-      <path d="M-10 -116 L-30 -80 L-58 -66" fill="none" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
-      {/* laptop base resting on the knees */}
-      <path d="M-98 -62 L-40 -54 L-41 -49 L-99 -57 Z" />
+      <path d="M6 -92 C24 -100 40 -90 40 -72 L40 -30 C40 -20 32 -14 22 -15 L16 -16 C24 -40 22 -70 6 -92 Z" />
+      {/* torso in a hoodie, rounded forward */}
+      <path d="M18 -1 C25 -30 22 -62 8 -88 C2 -98 -16 -100 -24 -92 C-32 -82 -32 -56 -28 -34 L-20 -4 Z" />
+      {/* neck, head (tilted to the screen), nose, curly hair */}
+      <path d="M-22 -101 L-13 -103 L-9 -91 L-23 -89 Z" />
+      <circle cx="-24" cy="-111" r="14.5" />
+      <path d="M-37 -110 L-42 -103 L-36 -101 Z" />
+      <circle cx="-31" cy="-122" r="6.5" />
+      <circle cx="-21" cy="-127" r="7" />
+      <circle cx="-11" cy="-123" r="6.5" />
+      <circle cx="-8" cy="-113" r="5.5" />
+      <circle cx="-11" cy="-104" r="4.5" />
+      {/* thigh rising to the knee, shin down to the ledge, shoe */}
+      <path d="M-12 -32 L-58 -60 C-68 -65 -79 -55 -72 -44 L-10 -2 Z" />
+      <path d="M-77 -48 C-79 -20 -79 0 -78 16 L-62 16 C-62 -4 -61 -24 -58 -44 Z" />
+      <path d="M-81 12 L-60 12 C-55 18 -55 26 -59 28 L-96 28 C-102 28 -101 20 -93 18 Z" />
+      {/* arm down to the keyboard */}
+      <path d="M-15 -84 C-20 -68 -24 -58 -26 -50 C-32 -47 -42 -47 -50 -50" fill="none" strokeWidth="10.5" strokeLinecap="round" strokeLinejoin="round" />
+      {/* laptop base along the thigh */}
+      <path d="M-66 -63 L-22 -37 L-24 -32 L-67 -58 Z" />
     </>
   );
 }
 
 export function Figure() {
   return (
-    <g transform="translate(1096 666) scale(1.2)">
+    <g transform="translate(1172 642) scale(1.5)">
       {/* rim light: the same shape, warm and blurred, nudged toward the sun */}
-      <g fill="#ffb27a" stroke="#ffb27a" opacity="0.8" filter="url(#dk-rim)" transform="translate(2.5 -1.5)">
+      <g fill="#ffb27a" stroke="#ffb27a" opacity="0.85" filter="url(#dk-rim)" transform="translate(1.6 -1)">
         <FigureShape />
       </g>
       <g fill="#0b0a1c" stroke="#0b0a1c">
         <FigureShape />
       </g>
-      {/* laptop screen, tilted back toward him, glowing */}
-      <path d="M-99 -60 L-92 -104 L-50 -98 L-52 -54 Z" fill="url(#dk-screen)" />
-      <path className="dk-screen-glow" d="M-99 -60 L-92 -104 L-50 -98 L-52 -54 Z" fill="#ff8a3d" filter="url(#dk-glow)" opacity="0.55" />
-      <text x="-73" y="-73" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="13" fontWeight="700" fill="#3a1405">
+      {/* the screen, tilted back toward him, glowing */}
+      <path d="M-68 -61 L-62 -98 L-38 -92 L-42 -54 Z" fill="url(#dk-screen)" />
+      <path className="dk-screen-glow" d="M-68 -61 L-62 -98 L-38 -92 L-42 -54 Z" fill="#ff8a3d" filter="url(#dk-glow)" opacity="0.55" />
+      <text x="-52" y="-72" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="9" fontWeight="700" fill="#3a1405" transform="rotate(-8 -52 -72)">
         &lt;/&gt;
       </text>
     </g>
@@ -137,7 +143,7 @@ export function SceneDefs() {
         <stop offset="1" stopColor="#7fd6ff" stopOpacity="0" />
       </linearGradient>
       <filter id="dk-rim" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur stdDeviation="2.2" />
+        <feGaussianBlur stdDeviation="1.8" />
       </filter>
       <filter id="dk-glow" x="-100%" y="-100%" width="300%" height="300%">
         <feGaussianBlur stdDeviation="14" />
