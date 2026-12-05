@@ -1,5 +1,4 @@
-import { Send } from "lucide-react";
-
+import { GetInTouch } from "@/components/dusk/get-in-touch";
 import { RIDGES } from "@/components/dusk/scene";
 import { CopyEmail } from "@/components/home/copy-email";
 import { profile } from "@/content/profile";
@@ -32,9 +31,7 @@ export function Cta() {
           <div className="dk-cta-side">
             <p>Have a project in mind or want to collaborate? I’d love to hear from you.</p>
             <div className="dk-cta-actions">
-              <a className="dk-btn dk-btn-light" href={`mailto:${profile.email}`}>
-                <Send size={17} aria-hidden="true" /> Get in Touch
-              </a>
+              <GetInTouch />
               <CopyEmail className="dk-btn dk-btn-ghost" />
             </div>
             <p className="dk-cta-mail">
