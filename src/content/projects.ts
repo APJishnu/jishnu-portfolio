@@ -42,6 +42,11 @@ export interface Project {
   stack: readonly Skill[];
   architecture: readonly { layer: string; tech: string; ownership: Ownership }[];
   screenshots: readonly Screenshot[];
+  /**
+   * Custom animated illustration used when real screenshots can't be shown
+   * (company work under NDA, or no screenshot yet). Ignored if screenshots exist.
+   */
+  illustration?: "votefriar" | "okinawa" | "cinemagic";
 }
 
 export const projects: readonly Project[] = [
@@ -145,9 +150,8 @@ export const projects: readonly Project[] = [
       { layer: "Data", tech: "PostgreSQL", ownership: "shared" },
       { layer: "Queue", tech: "BullMQ", ownership: "team" },
     ],
-    screenshots: [
-      { alt: "VoteFriar results screen", width: 1440, height: 900, placeholder: "[ADD VOTEFRIAR SCREENSHOT — if Techfriar allows it]" },
-    ],
+    screenshots: [],
+    illustration: "votefriar",
   },
   {
     slug: "okinawa-navi",
@@ -186,9 +190,8 @@ export const projects: readonly Project[] = [
       { layer: "Server state & forms", tech: "TanStack Query · React Hook Form · Yup", ownership: "shared" },
       { layer: "API", tech: "NestJS", ownership: "team" },
     ],
-    screenshots: [
-      { alt: "Okinawa Navi admin screen", width: 1440, height: 900, placeholder: "[ADD OKINAWA NAVI SCREENSHOT — if JIIXEL ARC allows it]" },
-    ],
+    screenshots: [],
+    illustration: "okinawa",
   },
   {
     slug: "cinemagic",
@@ -229,9 +232,8 @@ export const projects: readonly Project[] = [
       { layer: "Payments", tech: "Razorpay", ownership: "mine" },
       { layer: "Data", tech: "MongoDB", ownership: "mine" },
     ],
-    screenshots: [
-      { alt: "CineMagic movie listing page", width: 1440, height: 900, placeholder: "[ADD CINEMAGIC SCREENSHOT]" },
-    ],
+    screenshots: [],
+    illustration: "cinemagic",
   },
 ] as const;
 

@@ -3,10 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Gallery } from "@/components/projects/gallery";
 import { Architecture, Flow, KindBadge } from "@/components/projects/parts";
 import { Endpoint } from "@/components/response/endpoint";
-import { Shot } from "@/components/ui/shot";
+import { ProjectVisual } from "@/components/visuals/project-visual";
 import { getProject, projects } from "@/content/projects";
 import { projectResponse } from "@/lib/api";
 
@@ -44,7 +43,6 @@ export default async function CaseStudy({ params }: Props) {
   const i = projects.indexOf(project);
   const prev = projects[(i - 1 + projects.length) % projects.length]!;
   const next = projects[(i + 1) % projects.length]!;
-  const hasGallery = project.screenshots.filter((s) => s.src).length > 1;
 
   return (
     <article className="case">
@@ -65,25 +63,11 @@ export default async function CaseStudy({ params }: Props) {
         )}
       </header>
 
-      <div className="container case-shot">
-        {hasGallery ? (
-          <Gallery url={project.liveUrl?.replace(/^https?:\/\//, "") ?? project.slug} shots={project.screenshots} priority />
-        ) : (
-          project.screenshots[0] && (
-            <div className="browser">
-              <div className="browser-bar" aria-hidden="true">
-                <span className="browser-dots"><i /><i /><i /></span>
-                <span className="browser-url">{project.liveUrl?.replace(/^https?:\/\//, "") ?? `${project.slug} · internal`}</span>
-              </div>
-              <div className="browser-view">
-                <Shot shot={project.screenshots[0]} sizes="(min-width: 1200px) 1100px, 94vw" priority />
-              </div>
-            </div>
-          )
-        )}
+      <div className="container case-shot" data-reveal>
+        <ProjectVisual project={project} priority sizes="(min-width: 1200px) 1200px, 94vw" />
       </div>
 
-      <Endpoint id="overview" path={`/api/projects/${project.slug}`} data={projectResponse(project.slug)} title="Overview" className="container">
+      <Endpoint id="overview" path={`/api/projects/${project.slug}`} data={projectResponse(project.slug)} title="Overview" layout="stack">
         <div className="case-grid">
           <section>
             <h3 className="label">Problem</h3>
