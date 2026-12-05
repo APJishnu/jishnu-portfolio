@@ -74,7 +74,12 @@ export function ResponseShell({ id, index, path, bytes, title, lead, layout = "s
           <span className="req-method">GET</span>
           <code className="req-path">{path}</code>
           <span className={`req-status is-${status.state}`} aria-live="polite">
-            {status.state === "idle" && <span className="req-pending">···</span>}
+            {status.state === "idle" && (
+              <>
+                <span className="req-pending" aria-hidden="true" />
+                <span className="sr-only">Requesting</span>
+              </>
+            )}
             {status.state === "ok" && (
               <>
                 <b>{status.code}</b> {status.ms} ms · {bytes}

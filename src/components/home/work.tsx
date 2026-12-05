@@ -14,30 +14,34 @@ function Panel({ project, n }: { project: Project; n: number }) {
         <ProjectVisual project={project} priority={false} />
       </div>
       <div className="panel-info">
-        <div className="panel-meta">
-          <span className="panel-num" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span>
-          <KindBadge project={project} />
-          <span className="meta-period">{project.period}</span>
+        <div className="panel-main">
+          <div className="panel-meta">
+            <span className="panel-num" aria-hidden="true">{String(n + 1).padStart(2, "0")}</span>
+            <KindBadge project={project} />
+            <span className="meta-period">{project.period}</span>
+          </div>
+          <h3 className="panel-title">
+            <Link href={`/work/${project.slug}`}>{project.title}</Link>
+          </h3>
+          <p className="panel-tagline">{project.tagline}</p>
+          <p className="panel-problem">{project.problem}</p>
         </div>
-        <h3 className="panel-title">
-          <Link href={`/work/${project.slug}`}>{project.title}</Link>
-        </h3>
-        <p className="panel-tagline">{project.tagline}</p>
-        <p className="panel-problem">{project.problem}</p>
-        <p className="panel-role">
-          <span className="label">My part</span>
-          {project.role}
-        </p>
-        <RequestPath layers={project.architecture.slice(0, 3)} />
-        <div className="panel-actions">
-          <Link className="btn btn-primary btn-sm" href={`/work/${project.slug}`} data-magnetic>
-            Case study <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-          {project.liveUrl && (
-            <a className="btn btn-ghost btn-sm" href={project.liveUrl} target="_blank" rel="noreferrer" data-magnetic>
-              Live site <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
-          )}
+        <div className="panel-side">
+          <p className="panel-role">
+            <span className="label">My part</span>
+            {project.role}
+          </p>
+          <RequestPath layers={project.architecture.slice(0, 3)} />
+          <div className="panel-actions">
+            <Link className="btn btn-primary btn-sm" href={`/work/${project.slug}`} data-magnetic>
+              Case study <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            {project.liveUrl && (
+              <a className="btn btn-ghost btn-sm" href={project.liveUrl} target="_blank" rel="noreferrer" data-magnetic>
+                Live site <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </li>

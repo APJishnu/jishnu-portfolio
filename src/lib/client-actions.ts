@@ -67,9 +67,19 @@ export async function copyEmail() {
   } catch {
     ok = legacyCopy(profile.email);
   }
-  if (ok) toast(`Copied ${profile.email}`, "201");
+  if (ok) {
+    toast(`Copied ${profile.email}`, "201");
+    haptic(12);
+  }
   else toast(`Couldn’t copy — email is ${profile.email}`, "500");
   return ok;
 }
 
 export const openPalette = () => window.dispatchEvent(new Event("palette:open"));
+
+/** A tiny tap on devices that support it (Android). No-op elsewhere or with reduced motion. */
+export function haptic(ms = 8) {
+  try {
+    if (!prefersReducedMotion()) navigator.vibrate?.(ms);
+  } catch {}
+}

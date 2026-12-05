@@ -1,0 +1,877 @@
+/* ═════════════════════════ Responsive: tablet + phone ═════════════════════════
+   Loaded after globals.css. Desktop (≥ 1024px) is left as designed; this file adds
+   the touch-first layer:
+
+   phone   < 700px    one column, app chrome (bottom tab bar), stat cards, sheet
+   tablet  700–1023   two-column heads, card info and timeline; same app chrome
+   desktop ≥ 1024     unchanged, except the few all-size additions marked [all]
+
+   Motion rules stay the same: transform/opacity only, scroll-driven where the
+   browser supports it, instant under prefers-reduced-motion (bottom of file).   */
+
+:root {
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --sheet: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+/* Slide-in start positions must never create sideways scrolling. */
+body {
+  overflow-x: clip;
+}
+.timeline {
+  overflow-x: clip;
+  overflow-clip-margin: 16px;
+}
+a,
+button {
+  touch-action: manipulation;
+}
+
+/* ───────────── [all] Scroll progress: a hairline under the nav ───────────── */
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: none;
+  }
+}
+
+/* ───────────── [all] Section index: a rule draws out when the section arrives ───────────── */
+.section-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-index::after {
+  content: "";
+  width: 48px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.9s var(--ease) 0.25s;
+}
+html:not(.js) .section-index::after,
+.is-visible .section-index::after {
+  transform: scaleX(1);
+}
+
+/* ───────────── [all] Card layout wrappers (two columns on tablet) ───────────── */
+.panel-main,
+.panel-side {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+
+/* ───────────── [all] Gallery: slide in from the side you came from, dots on touch ───────────── */
+.gallery.is-touched .gallery-slide.is-active {
+  animation: slide-in 0.55s var(--ease) both;
+}
+.gallery-stage {
+  touch-action: pan-y;
+}
+.gallery-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  z-index: 2;
+  display: none;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.45);
+  transform: translateX(-50%);
+}
+.gallery-dots button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.gallery-dots button::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.5);
+  transition:
+    transform 0.35s var(--spring),
+    background-color 0.25s;
+}
+.gallery-dots button.is-on::before {
+  background: #fff;
+  transform: scale(1.4);
+}
+@media (hover: none), (max-width: 699px) {
+  .gallery-dots {
+    display: flex;
+  }
+}
+
+/* ───────────── [all] Experience: cards slide in, the dot pops ───────────── */
+.js .tl-item[data-reveal] > .tl-card {
+  transition-delay: 0.12s;
+}
+.js .tl-item[data-reveal]:not(.is-visible) > :not(.tl-dot) {
+  transform: translateX(28px);
+}
+.js .tl-item[data-reveal]:not(.is-visible) > .tl-dot {
+  opacity: 0;
+  transform: scale(0.2);
+}
+.js .tl-item[data-reveal] > .tl-dot {
+  transition:
+    opacity 0.4s var(--ease),
+    transform 0.6s var(--spring);
+}
+
+/* ───────────── [all] Stack: chips pop in one after another ───────────── */
+.js .section:not(.is-visible) .skill-list li {
+  opacity: 0;
+}
+.js .section.is-visible .skill-list li {
+  animation: chip-pop 0.5s var(--spring) both;
+  animation-delay: calc(0.15s + var(--k, 0) * 28ms);
+}
+
+/* The bottom sheet only exists on touch-sized screens. */
+.stack-sheet,
+.tabbar,
+.hero-expand {
+  display: none;
+}
+
+/* ═════════════════════════ Touch-sized screens (< 1024px) ═════════════════════════ */
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-top: 72px;
+  }
+
+  /* Top bar: brand, search, theme. Section links live in the tab bar. */
+  .nav-links,
+  .palette-btn,
+  .nav-resume {
+    display: none !important;
+  }
+  .nav-menu {
+    display: inline-grid !important;
+  }
+  .nav-actions {
+    margin-left: auto !important;
+  }
+
+  /* ── Bottom tab bar ── */
+  .tabbar {
+    position: fixed;
+    z-index: 45;
+    left: 50%;
+    bottom: calc(12px + var(--safe-b));
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    width: min(calc(100% - 24px), 520px);
+    padding: 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--raised) 88%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.5);
+    transform: translateX(-50%);
+    transition:
+      transform 0.45s var(--ease),
+      opacity 0.3s;
+    animation: tabbar-in 0.7s var(--ease) 0.35s backwards;
+  }
+  .tabbar.is-hidden {
+    transform: translate(-50%, calc(100% + 24px + var(--safe-b)));
+    opacity: 0;
+  }
+  .tabbar-pill {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / var(--n));
+    border-radius: 16px;
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+    transform: translateX(calc(var(--i) * 100%));
+    transition:
+      transform 0.55s var(--spring),
+      opacity 0.3s;
+  }
+  .tabbar-pill.is-off {
+    opacity: 0;
+  }
+  .tab {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 52px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: var(--muted);
+    transition:
+      color 0.25s,
+      transform 0.2s var(--ease);
+  }
+  .tab span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tab svg {
+    transition: transform 0.45s var(--spring);
+  }
+  .tab[aria-current] {
+    color: var(--accent);
+  }
+  .tab[aria-current] svg {
+    transform: translateY(-1px) scale(1.12);
+  }
+  .tab:active {
+    transform: scale(0.92);
+  }
+
+  /* Keep the end of the page and toasts clear of the tab bar. */
+  .footer {
+    padding-bottom: calc(96px + var(--safe-b));
+  }
+  .toast-region {
+    bottom: calc(92px + var(--safe-b));
+  }
+
+  /* ── Hero: who → numbers → the API card ── */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    padding-top: 32px;
+  }
+  .hero-grid {
+    display: contents;
+  }
+  .hero-copy {
+    order: 1;
+  }
+  .snapshot {
+    order: 2;
+  }
+  .hero-response {
+    order: 3;
+    margin-top: 24px;
+  }
+
+  /* Stat cards instead of ruled cells. */
+  .snapshot {
+    gap: 10px;
+    margin-top: 40px;
+    border: 0;
+  }
+  .snapshot > .snapshot-item.snapshot-item {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--raised);
+  }
+  .snapshot-item:first-child .snapshot-value {
+    color: var(--accent);
+  }
+  .js .snapshot[data-reveal]:not(.is-visible) > * {
+    transform: translateY(18px) scale(0.96);
+  }
+  .js .snapshot[data-reveal] > * {
+    transition-delay: calc(var(--s, 0) * 90ms);
+  }
+
+  /* The JSON card is a preview: first lines, faded, with an expand control. */
+  .hero-json-wrap {
+    position: relative;
+    max-height: 13.5rem;
+    overflow: hidden;
+  }
+  .hero-json-wrap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 5rem;
+    background: linear-gradient(to bottom, transparent, var(--raised));
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .hero-response[data-open] .hero-json-wrap {
+    max-height: none;
+  }
+  .hero-response[data-open] .hero-json-wrap::after {
+    opacity: 0;
+  }
+  .hero-response[data-open] .hero-json .j-line:nth-child(n + 9) {
+    animation: line-in 0.4s var(--ease) both;
+    animation-delay: calc((var(--i) - 8) * 22ms);
+  }
+  .hero-expand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--accent);
+  }
+  .hero-expand svg {
+    transition: transform 0.4s var(--spring);
+  }
+  .hero-expand[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  /* ── Work cards ── */
+  .panels {
+    gap: 20px;
+  }
+  .panel {
+    padding: 12px;
+    gap: 16px;
+    border-radius: 20px;
+  }
+  .panel-info {
+    padding: 8px 8px 12px;
+    gap: 16px;
+  }
+  .panel-title {
+    font-size: clamp(2rem, 8vw, 2.75rem);
+  }
+
+  /* ── Stack: results in a bottom sheet ── */
+  .stack-projects {
+    display: none;
+  }
+  .stack-sheet {
+    position: fixed;
+    z-index: 46;
+    left: 50%;
+    bottom: calc(12px + var(--safe-b));
+    display: block;
+    width: min(calc(100% - 24px), 520px);
+    padding: 18px 12px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 24px;
+    background: var(--raised);
+    box-shadow: 0 -12px 60px -12px rgb(0 0 0 / 0.55);
+    transform: translate(-50%, calc(100% + 48px));
+    visibility: hidden;
+    transition:
+      transform 0.5s var(--sheet),
+      visibility 0s 0.5s;
+  }
+  .stack-sheet.is-open {
+    transform: translate(-50%, 0);
+    visibility: visible;
+    transition:
+      transform 0.55s var(--sheet),
+      visibility 0s;
+  }
+  .stack-sheet::before {
+    /* grabber */
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line-strong);
+    transform: translateX(-50%);
+  }
+  .stack-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 0 8px 8px;
+  }
+  .stack-sheet-head p {
+    display: grid;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+  .stack-sheet-head b {
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 650;
+  }
+  .stack-sheet-head span {
+    color: var(--accent);
+  }
+  .stack-sheet-list {
+    display: grid;
+    gap: 6px;
+  }
+  .stack-sheet-list li {
+    animation: fade-up 0.45s var(--ease) both;
+    animation-delay: calc(0.12s + var(--k, 0) * 60ms);
+  }
+  .stack-sheet-list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--sunken);
+    color: var(--fg);
+    transition: transform 0.2s var(--ease);
+  }
+  .stack-sheet-list a > span {
+    display: grid;
+  }
+  .stack-sheet-list small {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .stack-sheet-list svg {
+    color: var(--accent);
+  }
+  .stack-sheet-list a:active {
+    transform: scale(0.98);
+  }
+
+  /* ── About: the photo settles as it scrolls in ── */
+  .about-photo {
+    max-width: none;
+  }
+  @supports (animation-timeline: view()) {
+    .about-photo img {
+      animation: photo-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+
+/* ═════════════════════════ Tablet (700–1023px): use the width ═════════════════════════ */
+@media (min-width: 700px) and (max-width: 1023px) {
+  .section-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: end;
+  }
+  .section-index,
+  .section-title {
+    grid-column: 1;
+  }
+  .section-lead {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+  }
+  .req-mini {
+    grid-column: 1 / -1;
+  }
+  .section-body {
+    margin-top: 40px;
+  }
+
+  .snapshot {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .panel {
+    padding: 16px;
+    gap: 20px;
+  }
+  .panel-info {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .timeline {
+    padding-left: 40px;
+  }
+  .tl-dot {
+    left: -40px;
+  }
+  .timeline::before,
+  .timeline::after {
+    left: 7px;
+  }
+  .tl-item {
+    grid-template-columns: 136px minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+  .tl-when {
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 2px;
+  }
+
+  .stack-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+  .stack-group:nth-child(3),
+  .stack-other {
+    grid-column: 1 / -1;
+  }
+
+  .about {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ═════════════════════════ Phone (< 700px): thumb-first alignment ═════════════════════════ */
+@media (max-width: 699px) {
+  .hero-name {
+    margin-top: 20px;
+  }
+  .hero-role {
+    margin-top: 16px;
+    font-size: 1rem;
+  }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .hero-actions .btn {
+    width: 100%;
+  }
+  .hero-social {
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: 8px;
+  }
+  .hero-social .icon-btn {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--line);
+  }
+  .snapshot-value {
+    font-size: 1.75rem;
+  }
+  .snapshot-label {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .section-body {
+    margin-top: 32px;
+  }
+  .req-mini {
+    margin-top: 4px;
+  }
+
+  /* Compact card: one screen tall so the deck can stack. The problem statement and
+     request path live on the case study; the screenshot tabs become dots + swipe. */
+  .panel-problem,
+  .panel .req-path-line,
+  .gallery-tabs {
+    display: none;
+  }
+  .panel-info,
+  .panel-main,
+  .panel-side {
+    gap: 10px;
+  }
+  .panel-role {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    overflow: hidden;
+  }
+  .panel-role .label {
+    display: block;
+    margin-bottom: 2px;
+  }
+  .panel-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 4px;
+  }
+  .panel-actions .btn {
+    width: 100%;
+  }
+  .panel-actions .btn:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .gallery-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -4px;
+    padding-inline: 4px;
+  }
+  .gallery-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .gallery-tabs button {
+    flex: none;
+  }
+
+  .tl-card {
+    padding: 20px;
+  }
+  .tl-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .about-photo {
+    aspect-ratio: 4 / 3;
+  }
+  .about-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 22%;
+  }
+
+  .contact-email {
+    display: grid;
+    gap: 12px;
+  }
+  .contact-email .btn {
+    width: 100%;
+  }
+  .contact-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .contact-links .btn {
+    width: 100%;
+  }
+
+  .footer-inner {
+    display: grid;
+    gap: 4px;
+  }
+  .footer-links {
+    margin-left: -12px;
+  }
+}
+
+/* ═════════════════════════ Touch feedback ═════════════════════════ */
+@media (hover: none) {
+  .btn:active,
+  .icon-btn:active,
+  .req-toggle:active,
+  .skill:active,
+  .gallery-tabs button:active,
+  .hero-expand:active,
+  .palette-btn:active {
+    transform: scale(0.96);
+    transition-duration: 0.12s;
+  }
+  .panel-title a:active,
+  .text-link:active,
+  .contact-address:active {
+    opacity: 0.7;
+  }
+  .tl-card:active {
+    border-color: var(--line-strong);
+  }
+}
+
+/* ═════════════════════════ Stacking cards: the same overlay on every size ═════════════════════════
+   Desktop already stacks (globals.css, ≥ 1024px). Phones and tablets get the same deck
+   when the screen is tall enough to hold a whole card; on short landscape screens the
+   cards simply scroll. Cards share one height (equal grid rows), so an earlier card
+   never peeks out below a later one.                                                          */
+.panels {
+  grid-auto-rows: 1fr;
+}
+@media (max-width: 1023px) {
+  .panel {
+    position: relative;
+  }
+}
+@media (max-width: 1023px) and (min-height: 760px) {
+  .panel {
+    position: sticky;
+    top: calc(var(--nav-h) + 12px + var(--n) * 10px);
+  }
+}
+
+/* As the next card slides over, the one underneath sinks back and dims. */
+@supports (timeline-scope: --a) and (animation-timeline: view()) {
+  @media ((min-width: 1024px) or (min-height: 760px)) and (prefers-reduced-motion: no-preference) {
+    .panels {
+      timeline-scope: --card-2, --card-3, --card-4;
+    }
+    .panel:nth-child(2) {
+      view-timeline: --card-2 block;
+    }
+    .panel:nth-child(3) {
+      view-timeline: --card-3 block;
+    }
+    .panel:nth-child(4) {
+      view-timeline: --card-4 block;
+    }
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background: var(--bg);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .panel,
+    .panel::after {
+      transform-origin: 50% 0;
+      animation-range: entry 10% entry 100%;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+    }
+    .panel:nth-child(1) {
+      animation-name: recede;
+      animation-timeline: --card-2;
+    }
+    .panel:nth-child(1)::after {
+      animation-name: shade;
+      animation-timeline: --card-2;
+    }
+    .panel:nth-child(2) {
+      animation-name: recede;
+      animation-timeline: --card-3;
+    }
+    .panel:nth-child(2)::after {
+      animation-name: shade;
+      animation-timeline: --card-3;
+    }
+    .panel:nth-child(3) {
+      animation-name: recede;
+      animation-timeline: --card-4;
+    }
+    .panel:nth-child(3)::after {
+      animation-name: shade;
+      animation-timeline: --card-4;
+    }
+  }
+}
+
+/* Timeline cards rise in as they enter (touch sizes). */
+@supports (animation-timeline: view()) {
+  @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+    .tl-card {
+      animation: card-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+/* ═════════════════════════ Keyframes ═════════════════════════ */
+@keyframes progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes tabbar-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 140%);
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dir, 1) * 8%));
+  }
+}
+@keyframes chip-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.85);
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0.25;
+    transform: translateY(48px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes recede {
+  to {
+    transform: scale(0.94);
+  }
+}
+@keyframes shade {
+  to {
+    opacity: 0.55;
+  }
+}
+@keyframes photo-settle {
+  from {
+    transform: scale(1.15);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* ═════════════════════════ Reduced motion ═════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress,
+  .panel,
+  .panel::after,
+  .tl-card,
+  .about-photo img {
+    animation: none !important;
+  }
+  .scroll-progress {
+    display: none;
+  }
+  .section-index::after {
+    transform: scaleX(1);
+  }
+  .js .tl-item[data-reveal]:not(.is-visible) > *,
+  .js .section:not(.is-visible) .skill-list li {
+    opacity: 1;
+    transform: none;
+  }
+}

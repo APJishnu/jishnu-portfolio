@@ -22,7 +22,7 @@ export function Experience() {
         {experience.map((job) => {
           const project = job.project ? getProject(job.project) : undefined;
           return (
-            <li key={job.id} className={`tl-item${job.end === null ? " is-current" : ""}`}>
+            <li key={job.id} className={`tl-item${job.end === null ? " is-current" : ""}`} data-reveal>
               <span className="tl-dot" aria-hidden="true" />
               <div className="tl-when">
                 <span>

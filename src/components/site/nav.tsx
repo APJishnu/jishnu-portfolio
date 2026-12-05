@@ -1,13 +1,13 @@
 "use client";
 
-import { Download, Menu, Moon, Search, Sun } from "lucide-react";
+import { Download, Moon, Search, Sun } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { profile } from "@/content/profile";
 import { openPalette, toggleTheme } from "@/lib/client-actions";
-import { navSections, sections } from "@/lib/site";
+import { navSections } from "@/lib/site";
+import { useActiveSection } from "@/lib/use-active-section";
 
 export function ThemeToggle() {
   return (
@@ -27,8 +27,7 @@ export function ThemeToggle() {
 }
 
 export function SiteNav() {
-  const pathname = usePathname();
-  const [active, setActive] = useState<string | null>(null);
+  const active = useActiveSection();
   const [scrolled, setScrolled] = useState(false);
   const [mod, setMod] = useState("⌘");
 
@@ -39,23 +38,6 @@ export function SiteNav() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  // Highlight the section currently in view (home only).
-  useEffect(() => {
-    if (pathname !== "/") {
-      setActive(pathname.startsWith("/work") ? "work" : null);
-      return;
-    }
-    const els = sections.map((s) => document.getElementById(s.id)).filter((el): el is HTMLElement => !!el);
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [pathname]);
 
   return (
     <header className={`nav${scrolled ? " is-scrolled" : ""}`}>
@@ -85,11 +67,12 @@ export function SiteNav() {
             <Download size={16} aria-hidden="true" />
             Resume
           </a>
-          <button type="button" className="icon-btn nav-menu" onClick={openPalette} aria-label="Open menu">
-            <Menu size={20} aria-hidden="true" />
+          <button type="button" className="icon-btn nav-menu" onClick={openPalette} aria-label="Search and jump">
+            <Search size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
+      <span className="scroll-progress" aria-hidden="true" />
     </header>
   );
 }

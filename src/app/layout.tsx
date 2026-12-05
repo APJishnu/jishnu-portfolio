@@ -2,10 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import "@/app/globals.css";
+import "@/app/responsive.css";
 import { CommandPalette } from "@/components/site/command-palette";
 import { Enhancements } from "@/components/site/enhancements";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteNav } from "@/components/site/nav";
+import { TabBar } from "@/components/site/tab-bar";
 import { profile } from "@/content/profile";
 
 // "optional": if Geist isn't ready within ~100ms on a slow first visit, keep the
@@ -30,10 +32,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F5F1" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F7F5" },
     { media: "(prefers-color-scheme: dark)", color: "#0B0C0F" },
   ],
   colorScheme: "light dark",
+  viewportFit: "cover",
 };
 
 /** Runs before first paint: theme (no flash), JS flag, first-visit intro flag. */
@@ -65,6 +68,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteNav />
         <main id="main" tabIndex={-1}>{children}</main>
         <SiteFooter />
+        <TabBar />
         <CommandPalette />
         <Enhancements />
       </body>

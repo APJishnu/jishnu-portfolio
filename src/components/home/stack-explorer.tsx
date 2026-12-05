@@ -1,7 +1,11 @@
 "use client";
 
+import { ArrowRight, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+import { haptic } from "@/lib/client-actions";
 
 interface StackExplorerProps {
   groups: readonly { id: string; title: string; items: readonly string[] }[];
@@ -12,15 +16,34 @@ interface StackExplorerProps {
 /**
  * Hover, focus or tap a skill: the projects that use it light up and the rest dim.
  * Tapping pins the selection (aria-pressed) so it works without hover.
+ *
+ * On phones and tablets the project list would be far below the chips, so a pinned
+ * skill opens a small bottom sheet with its projects instead. The sheet closes when
+ * the Stack section leaves the screen.
  */
 export function StackExplorer({ groups, projects, other }: StackExplorerProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const active = hovered ?? pinned;
   const used = active ? projects.filter((p) => p.stack.includes(active)) : [];
+  const pinnedUsed = pinned ? projects.filter((p) => p.stack.includes(pinned)) : [];
 
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !pinned) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry && !entry.isIntersecting) setPinned(null);
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [pinned]);
+
+  let k = 0;
   return (
-    <div className={`stack${active ? " has-active" : ""}`}>
+    <div ref={root} className={`stack${active ? " has-active" : ""}`}>
       <div className="stack-groups">
         {groups.map((g) => (
           <div key={g.id} className="stack-group">
@@ -29,7 +52,7 @@ export function StackExplorer({ groups, projects, other }: StackExplorerProps) {
               {g.items.map((skill) => {
                 const count = projects.filter((p) => p.stack.includes(skill)).length;
                 return (
-                  <li key={skill}>
+                  <li key={skill} style={{ ["--k" as string]: k++ }}>
                     <button
                       type="button"
                       className={`skill${active === skill ? " is-active" : ""}`}
@@ -38,7 +61,10 @@ export function StackExplorer({ groups, projects, other }: StackExplorerProps) {
                       onPointerLeave={() => setHovered(null)}
                       onFocus={() => setHovered(skill)}
                       onBlur={() => setHovered(null)}
-                      onClick={() => setPinned((p) => (p === skill ? null : skill))}
+                      onClick={() => {
+                        haptic();
+                        setPinned((p) => (p === skill ? null : skill));
+                      }}
                     >
                       {skill}
                       {count > 0 && <span className="skill-count" aria-label={`, used in ${count} project${count > 1 ? "s" : ""}`}>{count}</span>}
@@ -76,6 +102,40 @@ export function StackExplorer({ groups, projects, other }: StackExplorerProps) {
           })}
         </ul>
       </div>
+
+      {mounted && createPortal(
+      <div className={`stack-sheet${pinned ? " is-open" : ""}`} aria-hidden={!pinned} inert={!pinned}>
+        <div className="stack-sheet-head">
+          <p aria-live="polite">
+            <b>{pinned}</b>
+            <span>
+              {pinnedUsed.length
+                ? `${pinnedUsed.length} project${pinnedUsed.length > 1 ? "s" : ""}`
+                : "used at work, not in these projects"}
+            </span>
+          </p>
+          <button type="button" className="icon-btn" aria-label="Close project list" onClick={() => setPinned(null)}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        {pinnedUsed.length > 0 && (
+          <ul className="stack-sheet-list">
+            {pinnedUsed.map((p, i) => (
+              <li key={`${pinned}-${p.slug}`} style={{ ["--k" as string]: i }}>
+                <Link href={`/work/${p.slug}`}>
+                  <span>
+                    <strong>{p.title}</strong>
+                    <small>{p.tagline}</small>
+                  </span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>,
+        document.body,
+      )}
     </div>
   );
 }

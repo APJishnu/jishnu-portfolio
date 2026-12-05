@@ -1,6 +1,7 @@
 import { ArrowDown, Download, Github, Linkedin, Mail } from "lucide-react";
 import Image from "next/image";
 
+import { HeroExpand } from "@/components/home/hero-expand";
 import { JsonView } from "@/components/response/json-view";
 import { experience } from "@/content/experience";
 import { profile } from "@/content/profile";
@@ -92,7 +93,10 @@ export function Hero() {
               <span className="hero-status-ok"><b>200</b> OK · {bytes}</span>
             </span>
           </div>
-          <JsonView data={data} className="hero-json" />
+          <div id="hero-json" className="hero-json-wrap">
+            <JsonView data={data} className="hero-json" />
+          </div>
+          <HeroExpand controls="hero-json" bytes={bytes} />
           <figcaption className="hero-response-hint">
             <span className="hint-fine">This site is also an API. Hover a line to find it on the page.</span>
             <span className="hint-touch">This site is also an API. Tap a line to find it on the page.</span>
@@ -101,8 +105,8 @@ export function Hero() {
       </div>
 
       <dl className="snapshot" data-reveal>
-        {snapshot.map((s) => (
-          <div key={s.value + s.label} className="snapshot-item">
+        {snapshot.map((s, i) => (
+          <div key={s.value + s.label} className="snapshot-item" style={{ ["--s" as string]: i }}>
             <dt className="snapshot-value">{s.value}</dt>
             <dd className="snapshot-label">{s.label}</dd>
           </div>
