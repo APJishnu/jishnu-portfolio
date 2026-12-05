@@ -25,3 +25,15 @@ export type Skill = (typeof skillGroups)[number]["items"][number];
 
 /** Shown under the groups as "also worked with". Not linked to projects. */
 export const otherTools = ["Redux", "Yup", "MySQL", "Prisma", "Mongoose", "OAuth 2.0", "Webhooks", "Git", "Postman", "Vercel", "Render"] as const;
+
+/** The logo row under the hero ("Tech stack" card). Names must exist in skillGroups. */
+export const coreStack: readonly Skill[] = [
+  "Next.js",
+  "React",
+  "TypeScript",
+  "Node.js",
+  "NestJS",
+  "PHP / Laravel",
+  "MongoDB",
+  "PostgreSQL",
+];

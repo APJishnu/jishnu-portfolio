@@ -42,6 +42,13 @@ export const profile = {
     "Today I work at JIIXEL ARC, where I build the admin application for Okinawa Navi. In my own time I build and run Revalo, which is where I own every layer: the interface, the API, the data and the deployment.",
     "[ADD A PERSONAL LINE — what you care about in your work, or what you do outside it.]",
   ],
+  /** "Focus areas" card under the hero. Each line comes from real work in experience.ts. */
+  focus: [
+    { title: "Product interfaces", detail: "Next.js and React screens: forms, data tables, editing flows" },
+    { title: "APIs and data", detail: "REST APIs on Node.js with MongoDB and PostgreSQL" },
+    { title: "Auth and payments", detail: "JWT, role-based access, Razorpay with webhooks" },
+    { title: "Real-time updates", detail: "Live results over Server-Sent Events" },
+  ],
   education: {
     qualification: "Diploma in Computer Engineering",
     institution: "IPT & GPTC Shoranur, Kerala",
