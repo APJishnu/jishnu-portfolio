@@ -40,15 +40,14 @@ Anything in `[SQUARE BRACKETS]` renders as a visible dashed placeholder until yo
 | `profile.ts` → `availability` | Set `show: true` if you want the "Open to full-stack roles" badge (hero) |
 | `projects.ts` → Revalo `outcome` | `[ADD METRIC — e.g. valuations run or accounts created]` |
 | `projects.ts` → Revalo `decisions[3]` | `[ADD A CHALLENGE]` — a hard bug or trade-off |
-| `projects.ts` → VoteFriar | `[ADD VOTEFRIAR SCREENSHOT — if Techfriar allows it]`, `[ADD A CHALLENGE]`, `[ADD METRIC OR OUTCOME]` |
-| `projects.ts` → Okinawa Navi | `[ADD OKINAWA NAVI SCREENSHOT — if JIIXEL ARC allows it]`, `[ADD A CHALLENGE]`, `[ADD OUTCOME]` |
-| `projects.ts` → CineMagic | `[ADD CINEMAGIC SCREENSHOT]`, `[ADD YEAR]`, `[ADD A CHALLENGE]` |
+| `projects.ts` → VoteFriar | `[ADD A CHALLENGE]`, `[ADD METRIC OR OUTCOME]` |
+| `projects.ts` → Okinawa Navi | `[ADD A CHALLENGE]`, `[ADD OUTCOME]` |
+| `projects.ts` → CineMagic | `[ADD YEAR]`, `[ADD A CHALLENGE]` |
 
-To add a screenshot, put the file in `public/work/<slug>/`, then set `src`, `width` and `height` on the screenshot entry and remove `placeholder`.
-
-Notes on screenshots:
-- **Revalo:** 4 real screenshots were captured from revalo.jishnuap.in (report, flow, method, phone) and are in `public/work/revalo/`. Replace them whenever the product changes.
-- **CineMagic:** I didn't capture this one. The live listing currently shows "No movies available", and the carousel uses studio poster art. Fix the listing and add your own screenshot.
+Visuals:
+- **Revalo:** 4 real screenshots captured from revalo.jishnuap.in (report, flow, method, phone) in `public/work/revalo/`. Replace them whenever the product changes.
+- **VoteFriar, Okinawa Navi:** company projects, so no screenshots. Each has a custom animated illustration (`src/components/visuals/illustrations.tsx`) that shows how the product works, with generic data and a visible "Illustration" tag. No real client data, names or numbers.
+- **CineMagic:** also an illustration for now (the live listing shows "No movies available" and uses studio poster art). To swap in a real screenshot: put it in `public/work/cinemagic/`, add an entry to `screenshots` with `src`, `width`, `height`, and the screenshot wins over the illustration automatically (`ProjectVisual`).
 
 ## Before / after (Lighthouse 12, mobile, simulated throttling, local production build)
 
@@ -62,6 +61,29 @@ Notes on screenshots:
 - Using devtools (real) throttling instead of the simulation, `/` scores **Perf 100, LCP 1.5 s**. Unthrottled, the observed LCP is about 0.1 s.
 - The simulated LCP (2.5 s) is still above the 2.0 s target. Lighthouse's simulation adds about 450 ms of TTFB on localhost, and LCP is the hero paragraph, which has no image to load. Expect lower numbers on the Vercel CDN. Re-measure after deploying.
 - First-load JS on `/`: 158 kB → **117 kB**. `framer-motion` and the three `@fontsource` packages were removed. 76 font files → 2 (Geist and Geist Mono via `next/font`).
+
+## Rework (v2): "Graphite & Amber"
+
+Why it changed: recruiters spend seconds on a portfolio, so the page now answers four questions in order: who (name + role, first paint), how experienced (snapshot strip), what I built (one stacked card per project), where I worked (timeline with dates and durations).
+
+- **Palette:** graphite neutrals + one amber accent. Dark: bg `#0B0C0F`, text `#ECEAE4` (16.3:1), muted `#9A9CA3` (7.1:1), accent `#F5B53D` (10.8:1). Light: bg `#F6F5F1`, text `#111215` (17.2:1), muted `#5C5E66` (5.9:1), accent `#A15C07` (4.75:1; white on accent 5.2:1). Amber reads as "live / signal" and stays distinct from the green in Revalo's screenshots.
+- **Grid:** one 12-column container. Section heads sit in a sticky 4-column rail on desktop with content in 8 columns; Work uses a full-width head and 7/5 cards.
+- **Hero:** avatar + mono eyebrow, name with amber caret, "Full-stack at JIIXEL ARC · previously Techfriar", pitch, CTAs, and the live JSON card. A 4-item snapshot strip follows (years, companies, live product, current role), all computed from content files.
+- **Work:** cards stack on scroll (sticky, offset per card, equal min-height so none peeks out). Each card: visual, kind, period, problem, "My part", request path, CTAs.
+- **Illustrations (CSS only, container-query sized, play once on reveal):** VoteFriar poll bars + SSE event log + vote counter; Okinawa admin table + edit drawer + upload + "Saved ✓"; CineMagic seat map + picked seats + "Booked ✓".
+- **Experience:** timeline with date range and computed duration per role, "Current" tag, owned summary, highlights, stack chips, project link. Total duration in the section lead.
+- **Motion:** transform/opacity only; `animation-timeline: view()` for the timeline rail where supported; everything instant under reduced motion.
+- **OG image, favicon, theme-color** updated to the new palette.
+
+Lighthouse (mobile, local production build, after rework):
+
+| Page | Perf | A11y | Best Pr. | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| `/` | 100 | 100 | 100 | 100 | 0.9 s | 0 | 0 ms |
+| `/work/okinawa-navi` | 100 | 100 | 100 | 100 | 0.9 s | 0 | 0 ms |
+| `/work/votefriar` | 100 | 100 | 100 | 100 | 0.9 s | 0 | 0 ms |
+
+Checked live in Chrome at 1440×900 (dark + light) and in a 375×812 mobile viewport (no horizontal overflow, illustrations not clipped).
 
 ## Changelog
 
