@@ -132,6 +132,35 @@ Note: `next dev` and `next build` share `.next/`. Running both at once corrupts 
 - Lighthouse (mobile, local production build): home 100/100/100/100, LCP 1.2 s, CLS 0;
   /work/revalo 100/100/100/100, LCP 1.9 s, CLS 0.
 
+## v5: motion, floating nav, experience journey
+
+- **Nav**: a floating glass capsule 12px off the top, with a conic "sheen" that travels round its edge.
+  A pill glides to the hovered link, or back to the section you're in, with a glowing gradient filament.
+  Under the name, a live readout shows the endpoint for the current section (`GET /api/experience`).
+- **Hero portrait**: the photo is now an arch-framed portrait, upright and never covered.
+  - Behind it, an orbit ring carries five stack logos.
+  - Two chips sit on it: "Revalo is live" and the live local time in Kerala (IST).
+  - On desktop the API card sits beside the face. On touch sizes it sits under the portrait and only tucks over its bottom edge.
+- **Parallax**:
+  - Pointer depth: each hero layer moves by its own `--d`. Fine pointers only.
+  - Scroll-driven (`animation-timeline`):
+    - The hero copy lifts and fades.
+    - The portrait sinks and the orbit turns. The API card rises, desktop only.
+    - The outlined stack band slides sideways.
+    - The highlight cards rise in.
+    - The experience rail fills as you scroll.
+  - Everything is at rest at scroll 0, and nothing moves with reduced motion.
+- **Request-log band** between the intro and Work: big outlined stack words that drift with the scroll, over a ticker
+  of the page's real requests (status, path, count, size). It is decorative and hidden from screen readers.
+- **Experience** is a journey:
+  - A career bar: each company is a segment sized by its months, and the segments grow in.
+  - Per company: a sticky meta column with a big index that fills with the gradient, a rail that fills while you scroll, and a card that unfolds.
+  - The card's highlights stagger in, and a "Worked on →" link goes to the case study.
+- **Section titles**: words rise out of a mask when the section arrives.
+- **Spotlight**: highlight and experience cards get a soft light that follows the pointer.
+- Lighthouse (mobile, local production build): home 100/100/100/100, LCP 1.4 s, CLS 0;
+  /work/revalo 100/100/100/100, LCP 1.9 s, CLS 0.
+
 ## Changelog
 
 - **New concept:** "Request → Response". Name-first hero with a linked live JSON panel. Each section is a real endpoint with measured status and a "View response" toggle.
