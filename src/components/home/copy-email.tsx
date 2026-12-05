@@ -5,13 +5,12 @@ import { useState } from "react";
 
 import { copyEmail } from "@/lib/client-actions";
 
-export function CopyEmail() {
+export function CopyEmail({ className = "btn btn-primary" }: { className?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
       type="button"
-      className="btn btn-primary copy-btn"
-      data-magnetic
+      className={`${className} copy-btn`}
       onClick={async () => {
         if (!(await copyEmail())) return;
         setDone(true);

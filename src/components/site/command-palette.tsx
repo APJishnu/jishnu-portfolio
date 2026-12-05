@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowRight, Braces, Copy, Download, ExternalLink, FileText, Moon, Search } from "lucide-react";
+import { ArrowRight, Braces, Copy, Download, ExternalLink, FileText, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
-import { copyEmail, toggleTheme } from "@/lib/client-actions";
+import { copyEmail } from "@/lib/client-actions";
 import { sections } from "@/lib/site";
 
 interface Item {
@@ -78,7 +78,6 @@ export function CommandPalette() {
           a.click();
         },
       },
-      { id: "theme", group: "Actions", label: "Toggle theme", hint: "Light / dark", icon: <Moon size={16} />, run: () => { close(); toggleTheme(); } },
       { id: "gh", group: "Actions", label: "Open GitHub", icon: <ExternalLink size={16} />, run: ext(profile.links.github) },
       { id: "li", group: "Actions", label: "Open LinkedIn", icon: <ExternalLink size={16} />, run: ext(profile.links.linkedin) },
       { id: "api", group: "API", label: "GET /api", hint: "Endpoint index", icon: <Braces size={16} />, run: ext("/api") },

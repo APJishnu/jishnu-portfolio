@@ -1,21 +1,23 @@
-import { About, Contact, Stack } from "@/components/home/about-contact";
-import { Experience } from "@/components/home/experience";
-import { Hero } from "@/components/home/hero";
-import { RequestLog } from "@/components/home/request-log";
-import { Highlights } from "@/components/home/highlights";
-import { Work } from "@/components/home/work";
+import { About } from "@/components/dusk/about";
+import { Cta } from "@/components/dusk/cta";
+import { Hero } from "@/components/dusk/hero";
+import { Journey } from "@/components/dusk/journey";
+import { Process } from "@/components/dusk/process";
+import { Projects } from "@/components/dusk/projects";
+import { TechStack } from "@/components/dusk/tech-stack";
+import { projects } from "@/content/projects";
 
 export default function HomePage() {
+  const ordered = [...projects].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
   return (
     <>
       <Hero />
-      <Highlights />
-      <RequestLog />
-      <Work />
-      <Experience />
-      <Stack />
+      <TechStack />
+      <Process />
+      <Projects projects={ordered} />
+      <Journey />
       <About />
-      <Contact />
+      <Cta />
     </>
   );
 }

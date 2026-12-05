@@ -1,18 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Sora } from "next/font/google";
 
 import "@/app/globals.css";
 import "@/app/responsive.css";
+import "@/app/dusk.css";
 import { CommandPalette } from "@/components/site/command-palette";
 import { Enhancements } from "@/components/site/enhancements";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteNav } from "@/components/site/nav";
-import { TabBar } from "@/components/site/tab-bar";
+import { Parallax } from "@/components/site/parallax";
 import { profile } from "@/content/profile";
 
 // "optional": if Geist isn't ready within ~100ms on a slow first visit, keep the
 // size-matched fallback instead of swapping late (protects LCP; cached visits get Geist).
 const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "optional" });
+const display = Sora({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700"], display: "optional" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 const title = `${profile.name} — ${profile.role}`;
@@ -32,15 +34,15 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F5F0" },
-    { media: "(prefers-color-scheme: dark)", color: "#0A0E0E" },
+    { media: "(prefers-color-scheme: light)", color: "#0B0C22" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0C22" },
   ],
-  colorScheme: "light dark",
+  colorScheme: "dark",
   viewportFit: "cover",
 };
 
-/** Runs before first paint: theme (no flash), JS flag, first-visit intro flag. */
-const bootScript = `(function(){try{var d=document.documentElement,s=localStorage,t=s.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");if(!s.getItem("seen")){d.dataset.intro="";s.setItem("seen","1")}}catch(e){}})()`;
+/** Runs before first paint: the dusk theme is dark only; JS flag; first-visit intro flag. */
+const bootScript = `(function(){try{var d=document.documentElement,s=localStorage;d.dataset.theme="dark";d.classList.add("js");if(!s.getItem("seen")){d.dataset.intro="";s.setItem("seen","1")}}catch(e){}})()`;
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -58,7 +60,7 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${display.variable}`} data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
@@ -68,9 +70,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteNav />
         <main id="main" tabIndex={-1}>{children}</main>
         <SiteFooter />
-        <TabBar />
         <CommandPalette />
         <Enhancements />
+        <Parallax />
       </body>
     </html>
   );

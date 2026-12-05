@@ -16,7 +16,7 @@ export function useActiveSection() {
       return;
     }
     const els = sections.map((s) => document.getElementById(s.id)).filter((el): el is HTMLElement => !!el);
-    const hero = document.querySelector<HTMLElement>(".hero");
+    const hero = document.querySelector<HTMLElement>("[data-hero]");
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
