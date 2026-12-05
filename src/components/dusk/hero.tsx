@@ -1,16 +1,17 @@
 import { ArrowUpRight, Download } from "lucide-react";
 import { siLaravel, siNextdotjs, siReact, siTypescript } from "simple-icons";
 
-import { Figure, FIT, Orbit, RIDGES, SceneDefs, Stars, VIEW } from "@/components/dusk/scene";
+import { Developer } from "@/components/dusk/developer";
+import { Clouds, FIT, Orbit, RIDGES, SceneDefs, Stars, VIEW } from "@/components/dusk/scene";
 import { experience } from "@/content/experience";
 import { profile } from "@/content/profile";
 import { monthsBetween } from "@/lib/dates";
 
 const orbit = [
-  { icon: siNextdotjs, color: "#f4f2ff", angle: 136, tilt: -12 },
-  { icon: siLaravel, color: "#ff4b3e", angle: 120, tilt: -8 },
-  { icon: siTypescript, color: "#4c8dff", angle: 103, tilt: 6 },
-  { icon: siReact, color: "#61dafb", angle: 84, tilt: 10 },
+  { icon: siNextdotjs, color: "#f4f2ff", angle: 132, tilt: -12 },
+  { icon: siLaravel, color: "#ff4b3e", angle: 117, tilt: -8 },
+  { icon: siTypescript, color: "#4c8dff", angle: 101, tilt: 6 },
+  { icon: siReact, color: "#61dafb", angle: 83, tilt: 10 },
 ];
 
 /** One scene layer. `speed` > 0 lags behind the page (far away); `m` is pointer depth. */
@@ -34,6 +35,9 @@ export function Hero() {
         <Layer speed={0.6} m={-4}>
           <Stars />
         </Layer>
+        <Layer speed={0.52} m={-6} className="dk-clouds">
+          <Clouds />
+        </Layer>
         <Layer speed={0.46} m={-8}>
           <SceneDefs />
           <path d={RIDGES.far} fill="url(#dk-far)" />
@@ -42,17 +46,19 @@ export function Hero() {
         <Layer speed={0.3} m={-12}>
           <path d={RIDGES.mid} fill="url(#dk-mid)" />
         </Layer>
-        <Layer speed={0.22} m={-16} className="dk-orbit">
-          <Orbit icons={orbit} />
-        </Layer>
         <Layer speed={0.14} m={-18}>
           <path d={RIDGES.near} fill="url(#dk-near)" />
         </Layer>
-        <Layer speed={0.04} m={-24} className="dk-fore">
-          <path d={RIDGES.rock} fill="url(#dk-rock)" />
-          <path d={RIDGES.rock.split(" V")[0]} fill="none" stroke="url(#dk-rock-rim)" strokeWidth="2" opacity="0.8" />
-          <Figure />
-        </Layer>
+        {/* the developer on his rock — an original illustration, nearest layer */}
+        <div className="dk-layer dk-fore" data-parallax="0.04" style={{ ["--m" as string]: -24 }}>
+          <Developer className="dk-dev" />
+        </div>
+        {/* the orbit shares the illustration's box, so it always circles his head */}
+        <div className="dk-layer dk-orbit" data-parallax="0.22" style={{ ["--m" as string]: -16 }}>
+          <svg className="dk-dev" viewBox="0 0 600 700" aria-hidden="true" focusable="false">
+            <Orbit icons={orbit} cx={300} cy={590} r={465} tile={0.8} />
+          </svg>
+        </div>
         <div className="dk-hero-fade" />
       </div>
 

@@ -460,6 +460,10 @@ body {
 .dk-hero {
   --mx: 0;
   --my: 0;
+  /* the illustration's box: width, right and bottom offsets (the sun glow follows it) */
+  --pw: min(860px, 56vw);
+  --pr: -3vw;
+  --pb: 0px;
   position: relative;
   isolation: isolate;
   display: flex;
@@ -469,7 +473,7 @@ body {
   overflow: hidden;
   background:
     radial-gradient(70% 55% at 12% 0%, #0a0b22 0%, transparent 70%),
-    linear-gradient(180deg, #0c0d2a 0%, #17163f 26%, #2f2459 44%, #6a3f6e 58%, #b9606a 68%, #e88a5a 74%, #3a2a5e 86%, #1a1538 100%);
+    linear-gradient(180deg, #0c0d2a 0%, #1a1844 20%, #352865 36%, #74426f 48%, #c4646c 58%, #f0905c 65%, #3a2a5e 80%, #1a1538 100%);
 }
 .dk-scene {
   position: absolute;
@@ -489,8 +493,9 @@ body {
 }
 .dk-sun {
   inset: auto;
-  left: 72%;
-  top: 60%;
+  /* sits on the horizon just left of the figure (190, 360 in the illustration) */
+  left: calc(100% - var(--pr) - var(--pw) * 0.683);
+  top: calc(100% - var(--pb) - var(--pw) * 0.567);
   width: min(1100px, 95vw);
   height: auto;
   aspect-ratio: 1;
@@ -527,6 +532,12 @@ body {
   height: 22%;
   background: linear-gradient(180deg, transparent, var(--bg));
 }
+.dk-cloud {
+  animation: dk-drift 40s ease-in-out infinite alternate;
+}
+.dk-cloud path:first-child {
+  filter: blur(1.5px);
+}
 .dk-twinkle {
   animation: dk-twinkle 3.6s ease-in-out infinite;
 }
@@ -539,8 +550,20 @@ body {
   filter: drop-shadow(0 0 6px #fff);
   animation: dk-comet 7s cubic-bezier(0.45, 0, 0.3, 1) 1.4s infinite;
 }
-.dk-screen-glow {
-  animation: dk-screen 3.2s ease-in-out infinite alternate;
+/* the illustrated developer: anchored bottom-right, the rock runs off the edges */
+.dk-fore,
+.dk-orbit {
+  inset: 0;
+  width: 100%;
+}
+.dk-dev {
+  position: absolute;
+  right: var(--pr);
+  bottom: var(--pb);
+  width: var(--pw);
+  height: auto;
+  aspect-ratio: 600 / 700;
+  overflow: visible;
 }
 
 .dk-hero-inner {
@@ -1596,14 +1619,14 @@ main .page > :first-child:not(.dk-hero) {
     opacity: 0.88;
   }
 }
+@keyframes dk-drift {
+  to {
+    translate: -36px 0;
+  }
+}
 @keyframes dk-mist {
   to {
     translate: 3% 0;
-  }
-}
-@keyframes dk-screen {
-  to {
-    opacity: 0.95;
   }
 }
 @keyframes dk-wave {
@@ -1711,9 +1734,24 @@ main .page > :first-child:not(.dk-hero) {
   .dk-hero-side {
     display: none;
   }
-  /* keep the first orbit tile clear of the headline */
-  .dk-orbit {
-    left: 4%;
+}
+
+/* small laptops / landscape tablets: a slightly smaller scene keeps the orbit clear of the copy */
+@media (min-width: 761px) and (max-width: 1199px) {
+  .dk-hero {
+    --pw: min(560px, 48vw);
+    --pr: -6vw;
+  }
+}
+
+/* portrait tablets: the copy fills the top, so the figure and its orbit take the lower half */
+@media (min-width: 761px) and (max-width: 1099px) and (orientation: portrait) {
+  .dk-hero {
+    --pw: min(560px, 66vw);
+    --pr: -4vw;
+  }
+  .dk-hero-copy {
+    padding-bottom: 500px;
   }
 }
 
@@ -1746,9 +1784,11 @@ main .page > :first-child:not(.dk-hero) {
     top: 34%;
     height: 66%;
   }
+  .dk-hero {
+    --pw: min(480px, 96vw);
+    --pr: -10vw;
+  }
   .dk-sun {
-    left: 70%;
-    top: 74%;
     inset: auto;
     width: 150vw;
     margin: -75vw 0 0 -75vw;
@@ -1758,7 +1798,7 @@ main .page > :first-child:not(.dk-hero) {
     height: 14%;
   }
   .dk-hero-copy {
-    padding-bottom: 360px;
+    padding-bottom: 410px;
   }
   .dk-h1 {
     font-size: clamp(2.75rem, 13vw, 3.5rem);
