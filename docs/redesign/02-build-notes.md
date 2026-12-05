@@ -66,7 +66,7 @@ Visuals:
 
 Why it changed: recruiters spend seconds on a portfolio, so the page now answers four questions in order: who (name + role, first paint), how experienced (snapshot strip), what I built (one stacked card per project), where I worked (timeline with dates and durations).
 
-- **Palette:** graphite neutrals + one amber accent. Dark: bg `#0B0C0F`, text `#ECEAE4` (16.3:1), muted `#9A9CA3` (7.1:1), accent `#F5B53D` (10.8:1). Light: bg `#F6F5F1`, text `#111215` (17.2:1), muted `#5C5E66` (5.9:1), accent `#A15C07` (4.75:1; white on accent 5.2:1). Amber reads as "live / signal" and stays distinct from the green in Revalo's screenshots.
+- **Palette:** replaced in v3 by "Ink & Cobalt", see below.
 - **Grid:** one 12-column container. Section heads sit in a sticky 4-column rail on desktop with content in 8 columns; Work uses a full-width head and 7/5 cards.
 - **Hero:** avatar + mono eyebrow, name with amber caret, "Full-stack at JIIXEL ARC · previously Techfriar", pitch, CTAs, and the live JSON card. A 4-item snapshot strip follows (years, companies, live product, current role), all computed from content files.
 - **Work:** cards stack on scroll (sticky, offset per card, equal min-height so none peeks out). Each card: visual, kind, period, problem, "My part", request path, CTAs.
@@ -84,6 +84,29 @@ Lighthouse (mobile, local production build, after rework):
 | `/work/votefriar` | 100 | 100 | 100 | 100 | 0.9 s | 0 | 0 ms |
 
 Checked live in Chrome at 1440×900 (dark + light) and in a 375×812 mobile viewport (no horizontal overflow, illustrations not clipped).
+
+## v3: responsive + "Ink & Cobalt"
+
+**Palette (simpler, calmer).** Neutrals carry the page; primary buttons are solid ink; one cobalt accent is kept for signals only (active tab, live status, caret, "My part", counts, links).
+
+| | bg | text | muted | accent |
+|---|---|---|---|---|
+| Light | `#F7F7F5` | `#101114` (17.6:1) | `#5A5F69` (6.0:1) | `#2B55E0` (5.6:1, white on it 6.0:1) |
+| Dark | `#0B0C0F` | `#ECEDEF` (16.7:1) | `#9AA0AA` (7.4:1) | `#86A1FF` (8.0:1) |
+
+**Phone and tablet (< 1024px).**
+- App chrome: a floating bottom tab bar (Work, Experience, Stack, About, Contact) with a sliding active pill. It hides while you scroll down and returns on scroll up. It respects the safe-area inset. The top bar keeps brand, search and theme.
+- Scroll progress hairline under the nav (all sizes, scroll-driven).
+- Stacking cards on every size: the same sticky deck as desktop, when the screen is tall enough (≥ 760px) to hold a whole card. As the next card slides over, the one underneath scales back and dims (scroll-driven, all sizes). Cards share one height, so none peeks out. On phones the card is compact: the problem statement and request path move to the case study, and the screenshot tabs become swipe + dots.
+- Illustrations scale as a whole, like a screenshot thumbnail, instead of reflowing.
+- Hero: stat cards come before the API card; the JSON is a faded preview with "Show full response".
+- Stack: tapping a skill opens a bottom sheet with its projects. It closes when the section scrolls away.
+- Tablet uses its width: two-column section heads, two-column card info, a dated timeline column, two-column chip groups, About side by side.
+- Motion on touch: section rule draws in, timeline cards slide in and their dots pop, chips pop in sequence, the About photo settles, the gallery slides from the swipe direction. Press feedback (scale) on buttons and tabs, and a light haptic on Android when copying the email or pinning a skill. All of it is off under reduced motion.
+
+Lighthouse (mobile, clean production build): `/`, `/work/revalo`, `/work/votefriar`, `/work/okinawa-navi`, `/work/cinemagic`: **100 / 100 / 100 / 100**, CLS 0, LCP 0.9–1.8 s.
+
+Note: `next dev` and `next build` share `.next/`. Running both at once corrupts the build: static files return 400 and the page renders unstyled. Stop the dev server, or build from a copy, before measuring.
 
 ## Changelog
 
