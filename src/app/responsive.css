@@ -2,7 +2,7 @@
    Loaded after globals.css. Desktop (≥ 1024px) is left as designed; this file adds
    the touch-first layer:
 
-   phone   < 700px    one column, app chrome (bottom tab bar), stat cards, sheet
+   phone   < 700px    one column, top bar + menu sheet, compact hero, stack sheet
    tablet  700–1023   two-column heads, card info and timeline; same app chrome
    desktop ≥ 1024     unchanged, except the few all-size additions marked [all]
 
@@ -34,7 +34,7 @@ button {
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: var(--grad);
+  background: var(--line-strong);
   transform: scaleX(0);
   transform-origin: left;
   pointer-events: none;
@@ -62,7 +62,7 @@ button {
   width: 48px;
   height: 2px;
   border-radius: 2px;
-  background: var(--grad);
+  background: var(--line-strong);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.9s var(--ease) 0.25s;
@@ -91,19 +91,19 @@ html:not(.js) .section-index::after,
 .gallery-dots {
   position: absolute;
   left: 50%;
-  bottom: 8px;
   z-index: 2;
   display: none;
-  padding: 0 4px;
+  padding: 0 2px;
   border-radius: 999px;
   background: rgb(0 0 0 / 0.45);
+  bottom: 4px;
   transform: translateX(-50%);
 }
 .gallery-dots button {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 44px;
+  height: 44px; /* tap target */
 }
 .gallery-dots button::before {
   content: "";
@@ -126,32 +126,17 @@ html:not(.js) .section-index::after,
 }
 
 /* ───────────── [all] Stack: chips pop in one after another ───────────── */
-.js .section:not(.is-visible) .skill-list li {
+.reveal-wait .skill-list li {
   opacity: 0;
 }
-.js .section.is-visible .skill-list li {
+.reveal-in .skill-list li {
   animation: chip-pop 0.5s var(--spring) both;
   animation-delay: calc(0.15s + var(--k, 0) * 28ms);
 }
 
 /* The bottom sheet only exists on touch-sized screens. */
-.stack-sheet,
-.tabbar {
+.stack-sheet {
   display: none;
-}
-
-/* Wide tablets (iPad Air and up): the hero keeps two columns. */
-@media (min-width: 820px) and (max-width: 1023px) {
-  .hero.hero {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 32px;
-  }
-  .hero-name {
-    font-size: 4rem;
-  }
-  .hero-stat dt {
-    font-size: 0.8125rem;
-  }
 }
 
 /* ═════════════════════════ Touch-sized screens (< 1024px) ═════════════════════════ */
@@ -160,135 +145,9 @@ html:not(.js) .section-index::after,
     scroll-padding-top: 72px;
   }
 
-  /* Top bar: brand, search, theme. Section links live in the tab bar. */
-  .nav-links,
-  .palette-btn {
-    display: none !important;
-  }
-  .nav-inner {
-    grid-template-columns: 1fr auto !important;
-  }
-  .nav-menu {
-    display: inline-grid !important;
-  }
-
-  /* ── Bottom tab bar ── */
-  .tabbar {
-    position: fixed;
-    z-index: 45;
-    left: 50%;
-    bottom: calc(12px + var(--safe-b));
-    display: grid;
-    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-    width: min(calc(100% - 24px), 520px);
-    padding: 6px;
-    border-radius: 22px;
-    background: color-mix(in srgb, var(--raised) 88%, transparent);
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
-    backdrop-filter: blur(16px) saturate(1.4);
-    box-shadow:
-      0 0 0 1px var(--line),
-      0 18px 40px -18px rgb(0 0 0 / 0.45);
-    transform: translateX(-50%);
-    transition:
-      transform 0.45s var(--ease),
-      opacity 0.3s;
-    animation: tabbar-in 0.7s var(--ease) 0.35s backwards;
-  }
-  .tabbar.is-hidden {
-    transform: translate(-50%, calc(100% + 24px + var(--safe-b)));
-    opacity: 0;
-  }
-  .tabbar-pill {
-    position: absolute;
-    top: 6px;
-    bottom: 6px;
-    left: 6px;
-    width: calc((100% - 12px) / var(--n));
-    border-radius: 16px;
-    background: var(--accent-soft);
-    transform: translateX(calc(var(--i) * 100%));
-    transition:
-      transform 0.55s var(--spring),
-      opacity 0.3s;
-  }
-  .tabbar-pill.is-off {
-    opacity: 0;
-  }
-  .tab {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 2px;
-    min-width: 0;
-    min-height: 52px;
-    font-size: 0.75rem;
-    line-height: 1.2;
-    color: var(--muted);
-    transition:
-      color 0.25s,
-      transform 0.2s var(--ease);
-  }
-  .tab span {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .tab svg {
-    transition: transform 0.45s var(--spring);
-  }
-  .tab[aria-current] {
-    color: var(--accent);
-  }
-  .tab[aria-current] svg {
-    transform: translateY(-1px) scale(1.12);
-  }
-  .tab:active {
-    transform: scale(0.92);
-  }
-
-  /* Keep the end of the page and toasts clear of the tab bar. */
-  .footer {
-    padding-bottom: calc(96px + var(--safe-b));
-  }
-  .toast-region {
-    bottom: calc(92px + var(--safe-b));
-  }
-
-  /* ── Hero: copy first, then the photo card with the API card over its corner ── */
-  .hero {
-    gap: 40px;
-    padding-top: 28px;
-  }
-  .hero-visual {
-    max-width: 440px;
-    padding-bottom: 0;
-  }
-  /* On touch sizes the API card sits under the portrait and only tucks over its
-     bottom edge, so it never covers the face (also while scrolling). */
-  .api-card {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    justify-self: end;
-    width: min(360px, 92%);
-    margin-top: -64px;
-  }
-
   /* ── Work cards ── */
-  .panels {
-    gap: 20px;
-  }
-  .panel {
-    padding: 12px;
-    gap: 16px;
-    border-radius: 20px;
-  }
   .panel-info {
-    padding: 8px 8px 12px;
-    gap: 16px;
+    gap: 12px;
   }
   .panel-title {
     font-size: clamp(2rem, 8vw, 2.75rem);
@@ -352,7 +211,7 @@ html:not(.js) .section-index::after,
     font-weight: 650;
   }
   .stack-sheet-head span {
-    color: var(--accent);
+    color: var(--mark);
   }
   .stack-sheet-list {
     display: grid;
@@ -382,7 +241,7 @@ html:not(.js) .section-index::after,
     color: var(--muted);
   }
   .stack-sheet-list svg {
-    color: var(--accent);
+    color: var(--mark);
   }
   .stack-sheet-list a:active {
     transform: scale(0.98);
@@ -413,10 +272,6 @@ html:not(.js) .section-index::after,
     margin-top: 40px;
   }
 
-  .panel {
-    padding: 16px;
-    gap: 20px;
-  }
   .panel-info {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     column-gap: 32px;
@@ -444,33 +299,8 @@ html:not(.js) .section-index::after,
 
 /* ═════════════════════════ Phone (< 700px): thumb-first alignment ═════════════════════════ */
 @media (max-width: 699px) {
-  .hero-pill {
-    font-size: 0.8125rem;
-  }
-  .hero-name {
-    margin-top: 22px;
-  }
-  .hero-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 28px;
-  }
-  .hero-actions .btn {
-    width: 100%;
-    padding: 0 12px;
-  }
-  .hero-stats {
-    margin-top: 36px;
-  }
-  .hero-stat {
-    padding-right: 10px;
-  }
-  .hero-stat + .hero-stat {
-    padding-left: 12px;
-  }
-  .hero-stat dt {
-    font-size: 0.8125rem;
+  .nav {
+    padding-top: 8px;
   }
   .nav-shell {
     padding-inline: 12px;
@@ -478,51 +308,69 @@ html:not(.js) .section-index::after,
   .nav-inner {
     height: 56px;
   }
-  .hero-visual {
-    padding: 28px 0 0;
+  /* Hero: everything, card included, fits a 390×844 screen. */
+  .hero {
+    gap: 16px;
+    min-height: 0;
+    padding-block: 8px 32px;
   }
-  .hero-frame {
-    width: 70%;
-    margin-top: 28px;
-  }
-  .hero-orbit {
-    width: 90%;
-    margin-left: -45%;
-  }
-  .hero-frame {
-    --par-slow: 24px;
-  }
-  .orbit-logo {
-    top: -18px;
-    width: 36px;
-    height: 36px;
-    margin-left: -18px;
-    border-radius: 11px;
-  }
-  .orbit-logo svg {
-    width: 18px;
-    height: 18px;
-  }
-  .float-chip {
-    min-height: 40px;
-    padding: 0 12px;
+  .hero-pill {
+    padding-block: 4px;
     font-size: 0.8125rem;
   }
-  .chip-live {
-    top: 40%;
-    left: 0;
+  .hero-name {
+    margin-top: 12px;
+    font-size: 3rem;
   }
-  .chip-time {
-    top: 14%;
-    right: 0;
+  .hero-role {
+    font-size: var(--t-24);
   }
-  .tech-grid {
-    gap: 8px;
+  .hero-pitch {
+    margin-top: 12px;
+    font-size: var(--t-16);
   }
-  .tech-grid li {
-    padding: 16px 2px 12px;
-    font-size: 0.75rem;
-    letter-spacing: -0.01em;
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+    margin-top: 16px;
+  }
+  .hero-actions .btn {
+    width: 100%;
+    padding: 0 12px;
+  }
+  .hero-social {
+    grid-column: 1 / -1;
+    margin-left: -10px;
+  }
+  .hero-stats {
+    flex-wrap: nowrap;
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .hero-stat + .hero-stat {
+    padding-left: 16px;
+  }
+  .hero-stat dd {
+    font-size: var(--t-24);
+  }
+  .hero-stat dt {
+    font-size: 0.8125rem;
+  }
+  .api-card {
+    max-width: none;
+  }
+  .api-card-bar {
+    padding: 8px 12px;
+    font-size: 0.8125rem;
+  }
+  .api-card-body {
+    padding: 4px;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+  .api-card-foot {
+    display: none;
   }
 
   .section-body {
@@ -532,10 +380,7 @@ html:not(.js) .section-index::after,
     margin-top: 4px;
   }
 
-  /* Compact card: one screen tall so the deck can stack. The problem statement and
-     request path live on the case study; the screenshot tabs become dots + swipe. */
-  .panel-problem,
-  .panel .req-path-line,
+  /* The screenshot tabs become dots + swipe on phones. */
   .gallery-tabs {
     display: none;
   }
@@ -543,13 +388,6 @@ html:not(.js) .section-index::after,
   .panel-main,
   .panel-side {
     gap: 10px;
-  }
-  .panel-role {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 5;
-    line-clamp: 5;
-    overflow: hidden;
   }
   .panel-role .label {
     display: block;
@@ -583,20 +421,23 @@ html:not(.js) .section-index::after,
 
 
 
-  .contact-email {
+  .contact-actions {
     display: grid;
-    gap: 12px;
+    grid-template-columns: 1fr;
   }
-  .contact-email .btn {
+  .contact-actions .btn {
     width: 100%;
   }
   .contact-links {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
   .contact-links .btn {
     width: 100%;
+    min-width: 0;
+    padding-inline: 8px;
+    gap: 6px;
   }
 
   .footer-inner {
@@ -621,100 +462,15 @@ html:not(.js) .section-index::after,
   }
   .panel-title a:active,
   .text-link:active,
-  .contact-address:active {
+  .contact-address-line:active {
     opacity: 0.7;
   }
 }
-
-/* ═════════════════════════ Stacking cards: the same overlay on every size ═════════════════════════
-   Desktop already stacks (globals.css, ≥ 1024px). Phones and tablets get the same deck
-   when the screen is tall enough to hold a whole card; on short landscape screens the
-   cards simply scroll. Cards share one height (equal grid rows), so an earlier card
-   never peeks out below a later one.                                                          */
-.panels {
-  grid-auto-rows: 1fr;
-}
-@media (max-width: 1023px) {
-  .panel {
-    position: relative;
-  }
-}
-@media (max-width: 1023px) and (min-height: 760px) {
-  .panel {
-    position: sticky;
-    top: calc(var(--nav-h) + 12px + var(--n) * 10px);
-  }
-}
-
-/* As the next card slides over, the one underneath sinks back and dims. */
-@supports (timeline-scope: --a) and (animation-timeline: view()) {
-  @media ((min-width: 1024px) or (min-height: 760px)) and (prefers-reduced-motion: no-preference) {
-    .panels {
-      timeline-scope: --card-2, --card-3, --card-4;
-    }
-    .panel:nth-child(2) {
-      view-timeline: --card-2 block;
-    }
-    .panel:nth-child(3) {
-      view-timeline: --card-3 block;
-    }
-    .panel:nth-child(4) {
-      view-timeline: --card-4 block;
-    }
-    .panel::after {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: inherit;
-      background: var(--bg);
-      opacity: 0;
-      pointer-events: none;
-    }
-    .panel,
-    .panel::after {
-      transform-origin: 50% 0;
-      animation-range: entry 10% entry 100%;
-      animation-fill-mode: both;
-      animation-timing-function: linear;
-    }
-    .panel:nth-child(1) {
-      animation-name: recede;
-      animation-timeline: --card-2;
-    }
-    .panel:nth-child(1)::after {
-      animation-name: shade;
-      animation-timeline: --card-2;
-    }
-    .panel:nth-child(2) {
-      animation-name: recede;
-      animation-timeline: --card-3;
-    }
-    .panel:nth-child(2)::after {
-      animation-name: shade;
-      animation-timeline: --card-3;
-    }
-    .panel:nth-child(3) {
-      animation-name: recede;
-      animation-timeline: --card-4;
-    }
-    .panel:nth-child(3)::after {
-      animation-name: shade;
-      animation-timeline: --card-4;
-    }
-  }
-}
-
 
 /* ═════════════════════════ Keyframes ═════════════════════════ */
 @keyframes progress {
   to {
     transform: scaleX(1);
-  }
-}
-@keyframes tabbar-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 140%);
   }
 }
 @keyframes slide-in {
@@ -739,22 +495,10 @@ html:not(.js) .section-index::after,
     transform: none;
   }
 }
-@keyframes recede {
-  to {
-    transform: scale(0.94);
-  }
-}
-@keyframes shade {
-  to {
-    opacity: 0.55;
-  }
-}
 
 /* ═════════════════════════ Reduced motion ═════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
-  .scroll-progress,
-  .panel,
-  .panel::after {
+  .scroll-progress {
     animation: none !important;
   }
   .scroll-progress {
@@ -763,8 +507,20 @@ html:not(.js) .section-index::after,
   .section-index::after {
     transform: scaleX(1);
   }
-  .js .section:not(.is-visible) .skill-list li {
+  .reveal-wait .skill-list li {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Very narrow phones: the API card's hints keep their icon; the word stays for screen readers. */
+@media (max-width: 399px) {
+  .rl-hint-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
