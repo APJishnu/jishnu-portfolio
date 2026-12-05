@@ -38,7 +38,7 @@ button {
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: var(--accent);
+  background: var(--grad);
   transform: scaleX(0);
   transform-origin: left;
   pointer-events: none;
@@ -64,8 +64,9 @@ button {
 .section-index::after {
   content: "";
   width: 48px;
-  height: 1px;
-  background: currentColor;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--grad);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.9s var(--ease) 0.25s;
@@ -156,8 +157,7 @@ html:not(.js) .section-index::after,
 
 /* The bottom sheet only exists on touch-sized screens. */
 .stack-sheet,
-.tabbar,
-.hero-expand {
+.tabbar {
   display: none;
 }
 
@@ -169,15 +169,14 @@ html:not(.js) .section-index::after,
 
   /* Top bar: brand, search, theme. Section links live in the tab bar. */
   .nav-links,
-  .palette-btn,
-  .nav-resume {
+  .palette-btn {
     display: none !important;
+  }
+  .nav-inner {
+    grid-template-columns: 1fr auto !important;
   }
   .nav-menu {
     display: inline-grid !important;
-  }
-  .nav-actions {
-    margin-left: auto !important;
   }
 
   /* ── Bottom tab bar ── */
@@ -190,12 +189,13 @@ html:not(.js) .section-index::after,
     grid-template-columns: repeat(var(--n), minmax(0, 1fr));
     width: min(calc(100% - 24px), 520px);
     padding: 6px;
-    border: 1px solid var(--line-strong);
     border-radius: 22px;
     background: color-mix(in srgb, var(--raised) 88%, transparent);
     -webkit-backdrop-filter: blur(16px) saturate(1.4);
     backdrop-filter: blur(16px) saturate(1.4);
-    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.5);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 18px 40px -18px rgb(0 0 0 / 0.45);
     transform: translateX(-50%);
     transition:
       transform 0.45s var(--ease),
@@ -214,7 +214,6 @@ html:not(.js) .section-index::after,
     width: calc((100% - 12px) / var(--n));
     border-radius: 16px;
     background: var(--accent-soft);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
     transform: translateX(calc(var(--i) * 100%));
     transition:
       transform 0.55s var(--spring),
@@ -265,92 +264,13 @@ html:not(.js) .section-index::after,
     bottom: calc(92px + var(--safe-b));
   }
 
-  /* ── Hero: who → numbers → the API card ── */
+  /* ── Hero: copy first, then the photo card with the API card over its corner ── */
   .hero {
-    display: flex;
-    flex-direction: column;
-    padding-top: 32px;
+    gap: 40px;
+    padding-top: 28px;
   }
-  .hero-grid {
-    display: contents;
-  }
-  .hero-copy {
-    order: 1;
-  }
-  .snapshot {
-    order: 2;
-  }
-  .hero-response {
-    order: 3;
-    margin-top: 24px;
-  }
-
-  /* Stat cards instead of ruled cells. */
-  .snapshot {
-    gap: 10px;
-    margin-top: 40px;
-    border: 0;
-  }
-  .snapshot > .snapshot-item.snapshot-item {
-    padding: 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--raised);
-  }
-  .snapshot-item:first-child .snapshot-value {
-    color: var(--accent);
-  }
-  .js .snapshot[data-reveal]:not(.is-visible) > * {
-    transform: translateY(18px) scale(0.96);
-  }
-  .js .snapshot[data-reveal] > * {
-    transition-delay: calc(var(--s, 0) * 90ms);
-  }
-
-  /* The JSON card is a preview: first lines, faded, with an expand control. */
-  .hero-json-wrap {
-    position: relative;
-    max-height: 13.5rem;
-    overflow: hidden;
-  }
-  .hero-json-wrap::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 5rem;
-    background: linear-gradient(to bottom, transparent, var(--raised));
-    pointer-events: none;
-    transition: opacity 0.3s;
-  }
-  .hero-response[data-open] .hero-json-wrap {
-    max-height: none;
-  }
-  .hero-response[data-open] .hero-json-wrap::after {
-    opacity: 0;
-  }
-  .hero-response[data-open] .hero-json .j-line:nth-child(n + 9) {
-    animation: line-in 0.4s var(--ease) both;
-    animation-delay: calc((var(--i) - 8) * 22ms);
-  }
-  .hero-expand {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    min-height: 48px;
-    border-top: 1px solid var(--line);
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--accent);
-  }
-  .hero-expand svg {
-    transition: transform 0.4s var(--spring);
-  }
-  .hero-expand[aria-expanded="true"] svg {
-    transform: rotate(180deg);
+  .hero-visual {
+    max-width: 460px;
   }
 
   /* ── Work cards ── */
@@ -382,7 +302,6 @@ html:not(.js) .section-index::after,
     display: block;
     width: min(calc(100% - 24px), 520px);
     padding: 18px 12px 12px;
-    border: 1px solid var(--line-strong);
     border-radius: 24px;
     background: var(--raised);
     box-shadow: 0 -12px 60px -12px rgb(0 0 0 / 0.55);
@@ -465,17 +384,6 @@ html:not(.js) .section-index::after,
     transform: scale(0.98);
   }
 
-  /* ── About: the photo settles as it scrolls in ── */
-  .about-photo {
-    max-width: none;
-  }
-  @supports (animation-timeline: view()) {
-    .about-photo img {
-      animation: photo-settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
-    }
-  }
 }
 
 /* ═════════════════════════ Tablet (700–1023px): use the width ═════════════════════════ */
@@ -499,10 +407,6 @@ html:not(.js) .section-index::after,
   }
   .section-body {
     margin-top: 40px;
-  }
-
-  .snapshot {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .panel {
@@ -546,8 +450,8 @@ html:not(.js) .section-index::after,
   }
 
   .about {
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: 40px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 32px;
   }
 
   .contact {
@@ -557,38 +461,53 @@ html:not(.js) .section-index::after,
 
 /* ═════════════════════════ Phone (< 700px): thumb-first alignment ═════════════════════════ */
 @media (max-width: 699px) {
-  .hero-name {
-    margin-top: 20px;
+  .hero-pill {
+    font-size: 0.8125rem;
   }
-  .hero-role {
-    margin-top: 16px;
-    font-size: 1rem;
+  .hero-name {
+    margin-top: 22px;
   }
   .hero-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-top: 32px;
+    margin-top: 28px;
   }
   .hero-actions .btn {
     width: 100%;
+    padding: 0 12px;
   }
-  .hero-social {
-    grid-column: 1 / -1;
-    justify-content: center;
+  .hero-stats {
+    margin-top: 36px;
+  }
+  .hero-stat {
+    padding-right: 10px;
+  }
+  .hero-stat + .hero-stat {
+    padding-left: 12px;
+  }
+  .hero-stat dt {
+    font-size: 0.8125rem;
+  }
+  .hero-visual {
+    padding: 20px 4px 96px 24px;
+  }
+  .hero-plate {
+    inset: 40px 0 72px 40px;
+  }
+  .float-chip {
+    top: 36px;
+  }
+  .api-card {
+    width: 88%;
+  }
+  .tech-grid {
     gap: 8px;
   }
-  .hero-social .icon-btn {
-    width: 48px;
-    height: 48px;
-    border: 1px solid var(--line);
-  }
-  .snapshot-value {
-    font-size: 1.75rem;
-  }
-  .snapshot-label {
-    font-size: 0.875rem;
-    line-height: 1.4;
+  .tech-grid li {
+    padding: 16px 2px 12px;
+    font-size: 0.75rem;
+    letter-spacing: -0.01em;
   }
 
   .section-body {
@@ -655,15 +574,6 @@ html:not(.js) .section-index::after,
     align-items: flex-start;
   }
 
-  .about-photo {
-    aspect-ratio: 4 / 3;
-  }
-  .about-photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 22%;
-  }
 
   .contact-email {
     display: grid;
@@ -697,7 +607,6 @@ html:not(.js) .section-index::after,
   .req-toggle:active,
   .skill:active,
   .gallery-tabs button:active,
-  .hero-expand:active,
   .palette-btn:active {
     transform: scale(0.96);
     transition-duration: 0.12s;
@@ -845,22 +754,13 @@ html:not(.js) .section-index::after,
     opacity: 0.55;
   }
 }
-@keyframes photo-settle {
-  from {
-    transform: scale(1.15);
-  }
-  to {
-    transform: scale(1);
-  }
-}
 
 /* ═════════════════════════ Reduced motion ═════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
   .scroll-progress,
   .panel,
   .panel::after,
-  .tl-card,
-  .about-photo img {
+  .tl-card {
     animation: none !important;
   }
   .scroll-progress {

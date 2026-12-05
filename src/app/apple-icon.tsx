@@ -6,8 +6,8 @@ export const contentType = "image/png";
 export default function AppleIcon() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#0B0C0F", color: "#86A1FF", fontSize: 80, fontWeight: 700, fontFamily: "monospace" }}>
-        {"{j}"}
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg, #0A6A66 0%, #2D7F5E 50%, #B4601A 100%)", color: "#FFFFFF", fontSize: 110, fontWeight: 700, fontFamily: "sans-serif" }}>
+        J
       </div>
     ),
     size,
