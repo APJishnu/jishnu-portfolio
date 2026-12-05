@@ -10,11 +10,18 @@ export const formatMonth = (ym: string | null) => {
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
 };
 
-/** Whole months between two "YYYY-MM" values, inclusive of the start month. */
+/**
+ * Whole months between two "YYYY-MM" values, rounded down.
+ * A finished role counts both its first and last month; an ongoing one counts
+ * only the months completed so far (Jan 2026 → Dec 2026 = 11).
+ */
 export const monthsBetween = (start: string, end: string | null, now = new Date()) => {
   const a = parse(start);
-  const b = end ? parse(end) : { y: now.getUTCFullYear(), m: now.getUTCMonth() + 1 };
-  return Math.max(1, (b.y - a.y) * 12 + (b.m - a.m) + 1);
+  if (end) {
+    const b = parse(end);
+    return Math.max(1, (b.y - a.y) * 12 + (b.m - a.m) + 1);
+  }
+  return Math.max(1, (now.getUTCFullYear() - a.y) * 12 + (now.getUTCMonth() + 1 - a.m));
 };
 
 export const formatDuration = (months: number) => {
