@@ -1,142 +1,95 @@
-import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
-import Image from "next/image";
+import { ArrowDown, Download, Github, Linkedin, Mail } from "lucide-react";
 
-import { siLaravel, siNextdotjs, siNodedotjs, siReact, siTypescript } from "simple-icons";
-
-import { LocalTime } from "@/components/home/local-time";
-import { JsonView } from "@/components/response/json-view";
+import { HeroResponse } from "@/components/home/hero-response";
 import { experience } from "@/content/experience";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
-import { formatBytes, jsonBytes, profileResponse } from "@/lib/api";
-import { monthsBetween } from "@/lib/dates";
-
-const REQUEST = "/api/jishnu";
-const orbit = [siNextdotjs, siReact, siTypescript, siNodedotjs, siLaravel];
+import { totalMonths } from "@/lib/dates";
 
 export function Hero() {
-  const data = profileResponse();
-  const bytes = formatBytes(jsonBytes(data));
-  // The floating card shows the head of the real response; the full body is one tap away.
-  const preview = { name: data.name, role: data.role, location: data.location, current: { company: data.current.company } };
-
-  const earliest = experience.map((e) => e.start).sort()[0]!;
-  const years = Math.floor(monthsBetween(earliest, null) / 12);
+  const years = Math.floor(totalMonths(experience) / 12);
   const live = projects.filter((p) => p.kind === "independent" && p.liveUrl);
+  const building = live[0];
   const stats = [
-    { value: `${years}+`, label: "Years building production web apps" },
-    { value: String(experience.length), label: "Companies, full-time" },
-    { value: String(live.length), label: `Live product I run: ${live.map((p) => p.title).join(", ")}` },
+    { to: years, suffix: "+", label: years === 1 ? "yr experience" : "yrs experience" },
+    { to: experience.length, suffix: "", label: experience.length === 1 ? "company" : "companies" },
+    { to: live.length, suffix: "", label: live.length === 1 ? "live product" : "live products" },
   ];
-
   const roleHead = profile.role.slice(0, profile.role.lastIndexOf(" "));
-  const roleLast = profile.role.slice(profile.role.lastIndexOf(" ") + 1);
-  const city = profile.location.split(",").slice(0, 2).join(",");
-  const revalo = live[0];
+  const roleLast = profile.role.slice(profile.role.lastIndexOf(" ") + 1).toLowerCase();
+  const region = profile.location.split(",")[1]?.trim() ?? profile.location;
+
+  const response = {
+    name: profile.name,
+    role: profile.role,
+    location: profile.location,
+    current: profile.current.company,
+    ...(building ? { building: `${building.title} (live)` } : {}),
+    contact: profile.email,
+  };
 
   return (
     <section className="hero container" aria-labelledby="hero-name" data-link-scope>
       <div className="hero-copy">
         <p className="hero-pill">
-          <span className="pill-dot" aria-hidden="true" />
+          <span className="live-dot" aria-hidden="true" />
           {profile.availability.show ? (
-            <b data-link="available">{profile.availability.label}</b>
+            <b>{profile.availability.label}</b>
           ) : (
             <span>
               Now at <b data-link="current">{profile.current.company}</b>
             </span>
           )}
           <span className="pill-sep" aria-hidden="true" />
-          <span data-link="location">{city}</span>
+          <span data-link="location">{region}, IST</span>
         </p>
 
         <h1 id="hero-name" className="hero-name" data-link="name">
           {profile.name}
         </h1>
         <p className="hero-role" data-link="role">
-          {roleHead} <span className="grad-text">{roleLast.toLowerCase()}</span>
+          {roleHead.charAt(0) + roleHead.slice(1).toLowerCase()} <span className="hero-word">{roleLast}</span>
         </p>
-        <p className="hero-pitch" data-link="pitch">{profile.pitch}</p>
+        <p className="hero-pitch">{profile.pitch}</p>
 
         <div className="hero-actions">
-          <a className="btn btn-primary" href="#work" data-magnetic>
+          <a className="btn btn-primary" href="#work">
             See my work <ArrowDown size={18} aria-hidden="true" />
           </a>
-          <a className="btn btn-ghost" href={profile.resume.href} download={profile.resume.filename} data-magnetic>
+          <a className="btn btn-ghost" href={profile.resume.href} download={profile.resume.filename}>
             <Download size={18} aria-hidden="true" /> Download CV
           </a>
+          <span className="hero-social">
+            <a className="icon-btn" href={profile.links.github} target="_blank" rel="noreferrer" aria-label="GitHub profile">
+              <Github size={20} aria-hidden="true" />
+            </a>
+            <a className="icon-btn" href={profile.links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn profile">
+              <Linkedin size={20} aria-hidden="true" />
+            </a>
+            <a className="icon-btn" href={`mailto:${profile.email}`} aria-label={`Email ${profile.name}`}>
+              <Mail size={20} aria-hidden="true" />
+            </a>
+          </span>
         </div>
 
         <dl className="hero-stats">
-          {stats.map((s, i) => (
-            <div key={s.label} className="hero-stat" style={{ ["--s" as string]: i }}>
+          {stats.map((s) => (
+            <div key={s.label} className="hero-stat">
               <dt>{s.label}</dt>
-              <dd>{s.value}</dd>
+              <dd>
+                <span className="sr-only">
+                  {s.to}
+                  {s.suffix}
+                </span>
+                {/* Counts up once on load (CSS @property); final value without JS or with reduced motion. */}
+                <span className="count" aria-hidden="true" data-suffix={s.suffix} style={{ ["--to" as string]: s.to }} />
+              </dd>
             </div>
           ))}
         </dl>
       </div>
 
-      <div className="hero-visual" data-tilt>
-        <span className="hero-glow" aria-hidden="true" />
-        <div className="hero-orbit" aria-hidden="true">
-          <span className="orbit-ring" />
-          {orbit.map((icon, i) => (
-            <span key={icon.slug} className="orbit-item" style={{ ["--a" as string]: `${i * (360 / orbit.length)}deg` }}>
-              <span className="orbit-logo" style={{ ["--brand" as string]: icon.hex === "000000" ? "var(--fg)" : `#${icon.hex}` }}>
-                <svg viewBox="0 0 24 24">
-                  <path d={icon.path} />
-                </svg>
-              </span>
-            </span>
-          ))}
-        </div>
-        <div className="hero-frame">
-          <div className="hero-photo">
-            <Image
-              src={profile.photo.src}
-              alt={profile.photo.alt}
-              width={1254}
-              height={1254}
-              priority
-              sizes="(min-width: 1024px) 440px, 80vw"
-            />
-          </div>
-        </div>
-
-        {revalo?.liveUrl && (
-          <a className="float-chip chip-live" href={revalo.liveUrl} target="_blank" rel="noreferrer">
-            <span className="pill-dot" aria-hidden="true" />
-            {revalo.title} is live
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
-        )}
-        <LocalTime />
-
-        <figure className="api-card" aria-label="The start of the JSON response from /api/jishnu">
-          <div className="api-card-bar">
-            <span className="req-method">GET</span>
-            <code className="hero-request">
-              <span className="sr-only">{REQUEST}</span>
-              {REQUEST.split("").map((ch, i) => (
-                <span key={i} style={{ ["--c" as string]: i }} aria-hidden="true">
-                  {ch}
-                </span>
-              ))}
-            </code>
-            <span className="hero-status">
-              <span className="hero-status-pending" aria-hidden="true" />
-              <span className="hero-status-ok">
-                <b>200</b> · {bytes}
-              </span>
-            </span>
-          </div>
-          <JsonView data={preview} className="hero-json" />
-          <a className="api-card-open" href={REQUEST} target="_blank" rel="noreferrer">
-            Full response <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-        </figure>
-      </div>
+      <HeroResponse data={response} buildingHref={building ? `/work/${building.slug}` : undefined} />
     </section>
   );
 }
