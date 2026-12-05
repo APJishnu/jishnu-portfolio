@@ -6,17 +6,17 @@ export const ogSize = { width: 1200, height: 630 };
 export function ogImage({ path, title, subtitle, foot }: { path: string; title: string; subtitle: string; foot: string }) {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#0B0C0F", color: "#ECEAE4", padding: "72px 80px", fontFamily: "sans-serif" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#0B0C0F", color: "#ECEDEF", padding: "72px 80px", fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, fontFamily: "monospace" }}>
-          <span style={{ background: "#F5B53D", color: "#0B0C0F", padding: "6px 14px", borderRadius: 8 }}>GET</span>
+          <span style={{ background: "#86A1FF", color: "#0B0C0F", padding: "6px 14px", borderRadius: 8 }}>GET</span>
           <span>{path}</span>
-          <span style={{ marginLeft: "auto", color: "#F5B53D", fontWeight: 700 }}>200 OK</span>
+          <span style={{ marginLeft: "auto", color: "#86A1FF", fontWeight: 700 }}>200 OK</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 120, fontWeight: 700, letterSpacing: -5, lineHeight: 1 }}>{title}</div>
-          <div style={{ fontSize: 40, color: "#9A9CA3", maxWidth: 980 }}>{subtitle}</div>
+          <div style={{ fontSize: 40, color: "#9AA0AA", maxWidth: 980 }}>{subtitle}</div>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#9A9CA3", borderTop: "2px solid #2A2C33", paddingTop: 24 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#9AA0AA", borderTop: "2px solid #2A2C33", paddingTop: 24 }}>
           <span>{foot}</span>
           <span>jishnuap.in</span>
         </div>
