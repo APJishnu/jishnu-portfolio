@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { Illustration } from "@/components/visuals/illustrations";
 import type { Project } from "@/content/projects";
+import { prefersReducedMotion } from "@/lib/client-actions";
 
 const label = (p: Project) => p.company ?? (p.kind === "independent" ? "Independent · live" : "Personal");
 
@@ -19,7 +20,7 @@ function Visual({ project, eager }: { project: Project; eager: boolean }) {
         alt={shot.alt}
         width={shot.width}
         height={shot.height}
-        sizes="(min-width: 1024px) 360px, 80vw"
+        sizes="(min-width: 1024px) 520px, 90vw"
         loading={eager ? "eager" : "lazy"}
         className="dk-device-img"
       />
@@ -28,21 +29,51 @@ function Visual({ project, eager }: { project: Project; eager: boolean }) {
   return null;
 }
 
-/** Coverflow of real projects: centre card in focus, neighbours angled behind it. */
+/**
+ * Scroll-stacked projects: every card pins under the nav, and the next one
+ * slides up over it. The covered card eases back (slightly smaller, slightly
+ * darker — never greyed out); the incoming card tilts up into place.
+ * Without JS or with reduced motion it is a plain list of pinned cards.
+ */
 export function Projects({ projects }: { projects: Project[] }) {
-  const n = projects.length;
-  const [active, setActive] = useState(0);
-  const start = useRef<number | null>(null);
-  const go = (d: number) => setActive((a) => (a + d + n) % n);
+  const list = useRef<HTMLOListElement>(null);
 
-  // position of each card relative to the active one: 0 centre, ±1 sides, anything else parked behind
-  const pos = (i: number) => {
-    const r = (i - active + n) % n;
-    if (r === 0) return 0;
-    if (r === 1) return 1;
-    if (r === n - 1) return -1;
-    return 2;
-  };
+  useEffect(() => {
+    const root = list.current;
+    if (!root || prefersReducedMotion()) return;
+    const items = Array.from(root.querySelectorAll<HTMLElement>(":scope > .dk-scard"));
+    const movers = items.map((li) => li.querySelector<HTMLElement>(".dk-scard-move")!);
+    let frame = 0;
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+
+    const update = () => {
+      frame = 0;
+      const vh = window.innerHeight;
+      const rects = items.map((li) => li.getBoundingClientRect());
+      items.forEach((li, i) => {
+        const r = rects[i]!;
+        const stick = parseFloat(getComputedStyle(li).top) || 0;
+        // how far the next card has slid over this one (0 → 1)
+        const next = rects[i + 1];
+        const cover = next ? clamp(1 - (next.top - r.top) / Math.max(1, r.height)) : 0;
+        // how far this card still is from its pinned spot (1 at the bottom of the screen → 0 pinned)
+        const enter = clamp((r.top - stick) / Math.max(1, vh - stick));
+        movers[i]!.style.setProperty("--cover", cover.toFixed(3));
+        movers[i]!.style.setProperty("--enter", enter.toFixed(3));
+      });
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   return (
     <section id="work" className="dk-section dk-work" aria-labelledby="work-title">
@@ -52,62 +83,34 @@ export function Projects({ projects }: { projects: Project[] }) {
             <p className="dk-eyebrow">Featured projects</p>
             <h2 id="work-title" className="dk-h2">Real-world Solutions</h2>
           </div>
-          <div className="dk-carousel-nav">
-            <button type="button" className="dk-round" onClick={() => go(-1)} aria-label="Previous project">
-              <ChevronLeft size={18} aria-hidden="true" />
-            </button>
-            <button type="button" className="dk-round" onClick={() => go(1)} aria-label="Next project">
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
-          </div>
+          <p className="dk-muted dk-head-note">
+            One product I build and run myself, two company products I worked on, and one personal build.
+          </p>
         </header>
 
-        <div
-          className="dk-carousel"
-          role="region"
-          aria-roledescription="carousel"
-          aria-label="Projects"
-          data-reveal
-          onKeyDown={(e) => {
-            if (e.key === "ArrowLeft") go(-1);
-            if (e.key === "ArrowRight") go(1);
-          }}
-          onPointerDown={(e) => (start.current = e.clientX)}
-          onPointerUp={(e) => {
-            if (start.current === null) return;
-            const dx = e.clientX - start.current;
-            start.current = null;
-            if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
-          }}
-        >
-          <ul className="dk-track">
-            {projects.map((p, i) => {
-              const at = pos(i);
-              const focused = at === 0;
-              return (
-                <li
-                  key={p.slug}
-                  className={`dk-card${focused ? " is-active" : ""}`}
-                  data-pos={at}
-                  aria-roledescription="slide"
-                  aria-label={`${i + 1} of ${n}: ${p.title}`}
-                  aria-hidden={!focused}
-                  inert={!focused}
-                  onClick={() => !focused && setActive(i)}
-                >
+        <ol ref={list} className="dk-scards" style={{ ["--n" as string]: projects.length }}>
+          {projects.map((p, i) => (
+            <li key={p.slug} className="dk-scard" style={{ ["--i" as string]: i }}>
+              <div className="dk-scard-move">
+                <article className="dk-card" aria-labelledby={`card-${p.slug}`} data-reveal>
                   <div className="dk-card-glow" aria-hidden="true" />
                   <div className="dk-device">
                     <Visual project={p} eager={i === 0} />
                   </div>
                   <div className="dk-card-body">
-                    <span className="dk-chip">{label(p)}</span>
-                    <h3 className="dk-card-title">
+                    <div className="dk-card-top">
+                      <span className="dk-chip">{label(p)}</span>
+                      <span className="dk-card-count" aria-hidden="true">
+                        {String(i + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3 id={`card-${p.slug}`} className="dk-card-title">
                       {p.title}
                       <small>{p.tagline}</small>
                     </h3>
                     <p className="dk-card-text">{p.problem}</p>
                     <ul className="dk-tags" aria-label="Built with">
-                      {p.stack.slice(0, 3).map((s) => (
+                      {p.stack.slice(0, 4).map((s) => (
                         <li key={s}>{s}</li>
                       ))}
                     </ul>
@@ -122,17 +125,11 @@ export function Projects({ projects }: { projects: Project[] }) {
                       )}
                     </div>
                   </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        <div className="dk-dots" role="group" aria-label="Choose a project">
-          {projects.map((p, i) => (
-            <button key={p.slug} type="button" aria-label={`Show ${p.title}`} aria-current={i === active} onClick={() => setActive(i)} />
+                </article>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
