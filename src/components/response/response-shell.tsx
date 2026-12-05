@@ -5,29 +5,34 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 
 import { JsonView } from "./json-view";
 
-type Status = { state: "idle" } | { state: "ok"; code: number; ms: number } | { state: "error"; label: string };
+type Status = { state: "idle" } | { state: "ok"; code: number; ms: number } | { state: "error" };
 
 interface ResponseShellProps {
   id: string;
+  index?: string;
   path: string;
   bytes: string;
-  heading: ReactNode;
-  children: ReactNode;
+  title: ReactNode;
+  lead?: ReactNode;
+  /** "side": sticky header column + content column. "stack": header above full-width content. */
+  layout?: "side" | "stack";
   className?: string;
+  children: ReactNode;
 }
 
 /**
  * A section that is a rendered API response.
- * - The request line pings the real endpoint when it scrolls into view and shows the measured status.
- * - "View response" swaps the rendered layout for the live JSON body of that same request.
+ * - When it scrolls into view it makes one real request to its endpoint and shows the measured status.
+ * - "View JSON" swaps the rendered content for the body of that same request.
  */
-export function ResponseShell({ id, path, bytes, heading, children, className = "" }: ResponseShellProps) {
+export function ResponseShell({ id, index, path, bytes, title, lead, layout = "side", className = "", children }: ResponseShellProps) {
   const [showRaw, setShowRaw] = useState(false);
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const [body, setBody] = useState<unknown>(undefined);
   const inflight = useRef<Promise<void> | null>(null);
+  const rootRef = useRef<HTMLElement>(null);
+  const panelId = useId();
 
-  // One real request: its timing feeds the status pill, its body feeds "View response".
   const request = useCallback(() => {
     if (inflight.current) return inflight.current;
     const t0 = performance.now();
@@ -38,13 +43,11 @@ export function ResponseShell({ id, path, bytes, heading, children, className = 
         setBody(json);
       })
       .catch(() => {
-        setStatus({ state: "error", label: "offline" });
+        setStatus({ state: "error" });
         inflight.current = null;
       });
     return inflight.current;
   }, [path]);
-  const rootRef = useRef<HTMLElement>(null);
-  const panelId = useId();
 
   useEffect(() => {
     const el = rootRef.current;
@@ -62,39 +65,40 @@ export function ResponseShell({ id, path, bytes, heading, children, className = 
   }, [request]);
 
   return (
-    <section id={id} ref={rootRef} className={`response ${className}`} aria-labelledby={`${id}-title`} data-reveal>
-      <div className="req-line">
-        <span className="req-method">GET</span>
-        <code className="req-path">{path}</code>
-        <span className={`req-status is-${status.state}`} aria-live="polite">
-          {status.state === "idle" && <span className="req-pending">pending</span>}
-          {status.state === "ok" && (
-            <>
-              <b>{status.code}</b> <span className="req-meta">{status.ms} ms · {bytes}</span>
-            </>
-          )}
-          {status.state === "error" && status.label}
-        </span>
-        <button
-          type="button"
-          className="req-toggle"
-          aria-pressed={showRaw}
-          aria-controls={panelId}
-          onClick={() => {
-            if (!showRaw) void request();
-            setShowRaw((v) => !v);
-          }}
-        >
-          {showRaw ? <LayoutTemplate size={16} aria-hidden="true" /> : <Braces size={16} aria-hidden="true" />}
-          <span>{showRaw ? "View page" : "View response"}</span>
-        </button>
-      </div>
+    <section id={id} ref={rootRef} className={`section section-${layout} container ${className}`} aria-labelledby={`${id}-title`} data-reveal>
+      <header className="section-head">
+        {index && <span className="section-index" aria-hidden="true">{index}</span>}
+        <h2 className="section-title" id={`${id}-title`}>{title}</h2>
+        {lead && <p className="section-lead">{lead}</p>}
+        <div className="req-mini">
+          <span className="req-method">GET</span>
+          <code className="req-path">{path}</code>
+          <span className={`req-status is-${status.state}`} aria-live="polite">
+            {status.state === "idle" && <span className="req-pending">···</span>}
+            {status.state === "ok" && (
+              <>
+                <b>{status.code}</b> {status.ms} ms · {bytes}
+              </>
+            )}
+            {status.state === "error" && "offline"}
+          </span>
+          <button
+            type="button"
+            className="req-toggle"
+            aria-pressed={showRaw}
+            aria-controls={panelId}
+            onClick={() => {
+              if (!showRaw) void request();
+              setShowRaw((v) => !v);
+            }}
+          >
+            {showRaw ? <LayoutTemplate size={15} aria-hidden="true" /> : <Braces size={15} aria-hidden="true" />}
+            {showRaw ? "View page" : "View JSON"}
+          </button>
+        </div>
+      </header>
 
-      <div className="response-heading" id={`${id}-title`}>
-        {heading}
-      </div>
-
-      <div id={panelId} className="response-body">
+      <div id={panelId} className="section-body">
         {showRaw ? (
           <div className="response-raw" key="raw">
             {body === undefined ? (
@@ -103,7 +107,7 @@ export function ResponseShell({ id, path, bytes, heading, children, className = 
               <JsonView data={body} className="json-stream" />
             )}
             <a className="response-open" href={path} target="_blank" rel="noreferrer">
-              Open {path} in a new tab
+              Open {path} in a new tab ↗
             </a>
           </div>
         ) : (

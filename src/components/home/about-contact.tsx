@@ -13,11 +13,11 @@ export function Stack() {
   return (
     <Endpoint
       id="stack"
+      index="03"
       path="/api/stack"
       data={stackResponse()}
       title="Stack"
-      lead="What I build with, and where. The number is how many projects on this page use it."
-      className="container"
+      lead="Pick a skill to see which projects use it. The number is how many."
     >
       <StackExplorer
         groups={skillGroups}
@@ -32,7 +32,7 @@ const isPlaceholder = (s: string) => s.startsWith("[");
 
 export function About() {
   return (
-    <Endpoint id="about" path="/api/about" data={aboutResponse()} title="About" className="container">
+    <Endpoint id="about" index="04" path="/api/about" data={aboutResponse()} title="About">
       <div className="about">
         <div className="about-photo">
           <Image src={profile.photo.src} alt={profile.photo.alt} width={1254} height={1254} sizes="(min-width: 1024px) 360px, 70vw" />
@@ -55,7 +55,7 @@ export function About() {
 
 export function Contact() {
   return (
-    <Endpoint id="contact" path="/api/contact" data={contactResponse()} title="Contact" className="container contact-section">
+    <Endpoint id="contact" index="05" path="/api/contact" data={contactResponse()} title="Contact" lead="Email is the fastest way to reach me." className="contact-section">
       <div className="contact">
         <p className="contact-big">
           Hiring for a full-stack role, or building something? <span>Let’s talk.</span>
