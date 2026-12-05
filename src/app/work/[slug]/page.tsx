@@ -1,143 +1,156 @@
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
-import { OpportunityBand } from "@/components/layout/opportunity-band";
-import { Reveal } from "@/components/animations/reveal";
-import { TextReveal } from "@/components/animations/text-reveal";
-import { ProjectArtworkReveal } from "@/components/projects/project-artwork-reveal";
-import { getProjectBySlug, projects } from "@/data/projects";
+import { Gallery } from "@/components/projects/gallery";
+import { Architecture, Flow, KindBadge } from "@/components/projects/parts";
+import { Endpoint } from "@/components/response/endpoint";
+import { Shot } from "@/components/ui/shot";
+import { getProject, projects } from "@/content/projects";
+import { projectResponse } from "@/lib/api";
 
-interface ProjectPageProps {
+interface Props {
   params: Promise<{ slug: string }>;
 }
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
-  return projects.map((project) => ({ slug: project.slug }));
+  return projects.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
-  if (!project) return { title: "Project not found" };
-
+  const p = getProject(slug);
+  if (!p) return {};
+  const description = `${p.tagline}. ${p.role}`;
   return {
-    title: `${project.title} · ${project.category}`,
-    description: project.summary,
-    openGraph: { title: `${project.title} — Jishnu A P`, description: project.summary, type: "article" },
+    title: `${p.title} — ${p.tagline}`,
+    description,
+    alternates: { canonical: `/work/${p.slug}` },
+    openGraph: { type: "article", url: `/work/${p.slug}`, title: `${p.title} — case study by Jishnu A P`, description },
+    twitter: { card: "summary_large_image", title: `${p.title} — case study`, description },
   };
 }
 
-export default async function ProjectCaseStudy({ params }: ProjectPageProps) {
+const isPlaceholder = (s: string) => s.includes("[ADD");
+
+export default async function CaseStudy({ params }: Props) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = getProject(slug);
   if (!project) notFound();
 
-  const index = projects.findIndex((item) => item.slug === project.slug);
-  const previous = projects[(index - 1 + projects.length) % projects.length];
-  const next = projects[(index + 1) % projects.length];
+  const i = projects.indexOf(project);
+  const prev = projects[(i - 1 + projects.length) % projects.length]!;
+  const next = projects[(i + 1) % projects.length]!;
+  const hasGallery = project.screenshots.filter((s) => s.src).length > 1;
 
   return (
-    <>
-      <div className="case-strip">
-        <Link href="/work"><ArrowLeft size={14} aria-hidden="true" />Back to work</Link>
-        <span className="mono-label">PROJECT FILE {project.number} / 0{projects.length}</span>
-        <span className="mono-label">{project.period}</span>
-      </div>
-
-      <header className="case-hero">
-        <div className="case-title-block">
-          <p className="mono-label">{project.category.toUpperCase()}</p>
-          <h1 aria-label={project.title}><TextReveal text={project.title} /></h1>
-          <p className="case-summary">{project.summary}</p>
-          {project.liveUrl && (
-            <a className="project-live-link" href={project.liveUrl} target="_blank" rel="noreferrer">
-              {project.liveLabel ?? "Visit live project"}
-              <ArrowUpRight size={16} strokeWidth={1.6} aria-hidden="true" />
-            </a>
-          )}
+    <article className="case">
+      <header className="case-hero container">
+        <Link href="/#work" className="back-link">
+          <ArrowLeft size={16} aria-hidden="true" /> All work
+        </Link>
+        <div className="case-meta">
+          <KindBadge project={project} />
+          <span className="meta-period">{project.period}</span>
         </div>
-        <div className="case-meta-grid">
-          <div><span className="mono-label">CONTEXT</span><strong>{project.group === "independent" ? "Independent product" : project.group === "company" ? "Company project" : "Personal portfolio project"}</strong></div>
-          <div><span className="mono-label">CONTRIBUTION</span><strong>{project.role}</strong></div>
-          <div><span className="mono-label">{project.group === "company" ? "CONTRIBUTION WINDOW" : project.group === "independent" ? "STATUS" : "PROJECT DETAILS"}</span><strong>{project.period}</strong></div>
-          {project.affiliation && <div><span className="mono-label">COMPANY</span><strong>{project.affiliation}</strong></div>}
-        </div>
+        <h1 className="case-title">{project.title}</h1>
+        <p className="case-tagline">{project.tagline}</p>
+        {project.liveUrl && (
+          <a className="btn btn-primary" href={project.liveUrl} target="_blank" rel="noreferrer" data-magnetic>
+            Live site <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+        )}
       </header>
 
-      <section className="case-art-section" aria-label={`${project.title} visual study`}>
-        <ProjectArtworkReveal project={project} />
-      </section>
+      <div className="container case-shot">
+        {hasGallery ? (
+          <Gallery url={project.liveUrl?.replace(/^https?:\/\//, "") ?? project.slug} shots={project.screenshots} priority />
+        ) : (
+          project.screenshots[0] && (
+            <div className="browser">
+              <div className="browser-bar" aria-hidden="true">
+                <span className="browser-dots"><i /><i /><i /></span>
+                <span className="browser-url">{project.liveUrl?.replace(/^https?:\/\//, "") ?? `${project.slug} · internal`}</span>
+              </div>
+              <div className="browser-view">
+                <Shot shot={project.screenshots[0]} sizes="(min-width: 1200px) 1100px, 94vw" priority />
+              </div>
+            </div>
+          )
+        )}
+      </div>
 
-      <section className="case-overview section-shell">
-        <div className="case-section-label"><span className="mono-label">PROJECT / OVERVIEW</span><span className="case-section-number">{project.number}</span></div>
-        <Reveal className="case-overview-copy" delay={0.06}>
-          <h2>{project.purpose}</h2>
-          <p>{project.overview}</p>
-        </Reveal>
-      </section>
+      <Endpoint id="overview" path={`/api/projects/${project.slug}`} data={projectResponse(project.slug)} title="Overview" className="container">
+        <div className="case-grid">
+          <section>
+            <h3 className="label">Problem</h3>
+            <p className="case-lede">{project.problem}</p>
+          </section>
+          <section>
+            <h3 className="label">My role</h3>
+            <p className="case-lede">{project.role}</p>
+          </section>
+        </div>
 
-      <section className="case-contribution section-shell">
-        <div className="case-section-label"><span className="mono-label">MY CONTRIBUTION</span></div>
-        <div>
-          <p className="case-contribution-intro">{project.role}{project.affiliation ? ` at ${project.affiliation}` : ""}.</p>
-          <ul className="contribution-list case-contribution-list">
-            {project.contributions.map((contribution) => <li key={contribution}>{contribution}</li>)}
+        <section className="case-block">
+          <h3 className="label">Architecture</h3>
+          <Architecture layers={project.architecture} />
+        </section>
+
+        <section className="case-block">
+          <h3 className="label">How it works</h3>
+          <Flow steps={project.howItWorks} />
+        </section>
+
+        <section className="case-block">
+          <h3 className="label">Key features</h3>
+          <ul className="feature-list">
+            {project.features.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
           </ul>
-        </div>
-      </section>
+        </section>
 
-      <section className="case-capabilities section-shell">
-        <div className="case-section-label"><span className="mono-label">FEATURES / WORKFLOWS</span></div>
-        <div className="case-feature-list">
-          {project.capabilities.map((capability, featureIndex) => (
-            <article key={capability}><span className="mono-label">{String(featureIndex + 1).padStart(2, "0")}</span><p>{capability}</p></article>
-          ))}
-        </div>
-      </section>
-
-      <section className="case-architecture section-shell">
-        <div className="case-section-label"><span className="mono-label">TECHNICAL ARCHITECTURE</span></div>
-        <div className="architecture-content">
-          <div className="architecture-layers">
-            {project.architecture.map((layer, layerIndex) => (
-              <div key={layer.layer} className="architecture-row">
-                <span className="mono-label">LAYER {String(layerIndex + 1).padStart(2, "0")}</span>
-                <h3>{layer.layer}</h3>
-                <p>{layer.detail}</p>
+        <section className="case-block">
+          <h3 className="label">Challenges & decisions</h3>
+          <div className="decisions">
+            {project.decisions.map((d) => (
+              <div key={d.title} className={`decision${isPlaceholder(d.title) ? " placeholder-text" : ""}`}>
+                <h4>{d.title}</h4>
+                <p>{d.detail}</p>
               </div>
             ))}
           </div>
-          <div className="stack-block">
-            <span className="mono-label">TECHNOLOGY</span>
-            <ul>{project.stack.map((technology) => <li key={technology}>{technology}</li>)}</ul>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="case-engineering section-shell">
-        <div className="case-section-label"><span className="mono-label">ENGINEERING NOTES</span></div>
-        <div className="engineering-notes">
-          {project.engineering.map((note, noteIndex) => (
-            <p key={note}><span className="mono-label">0{noteIndex + 1}</span>{note}</p>
-          ))}
-          <p className="source-note"><span className="mono-label">SOURCE SCOPE</span>{project.unknowns}</p>
-        </div>
-      </section>
+        <section className="case-block">
+          <h3 className="label">Outcome</h3>
+          <p className="case-lede">
+            {project.outcome.split(/(\[ADD[^\]]*\])/).map((part, k) =>
+              part.startsWith("[ADD") ? <span key={k} className="placeholder-inline">{part}</span> : part,
+            )}
+          </p>
+          <ul className="chips">
+            {project.stack.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+        </section>
+      </Endpoint>
 
-      <nav className="case-pagination section-shell" aria-label="Project case studies">
-        <Link href={`/work/${previous.slug}`} className="case-pagination-link">
-          <span className="mono-label"><ArrowLeft size={13} aria-hidden="true" /> PREVIOUS FILE · {previous.number}</span>
-          <strong>{previous.title}</strong>
+      <nav className="case-nav container" aria-label="More case studies">
+        <Link href={`/work/${prev.slug}`} className="case-nav-link">
+          <span className="label"><ArrowLeft size={14} aria-hidden="true" /> Previous</span>
+          <strong>{prev.title}</strong>
         </Link>
-        <Link href={`/work/${next.slug}`} className="case-pagination-link next-case">
-          <span className="mono-label">NEXT FILE · {next.number} <ArrowUpRight size={13} aria-hidden="true" /></span>
+        <Link href={`/work/${next.slug}`} className="case-nav-link is-next">
+          <span className="label">Next <ArrowRight size={14} aria-hidden="true" /></span>
           <strong>{next.title}</strong>
         </Link>
       </nav>
-
-      <OpportunityBand compact />
-    </>
+    </article>
   );
 }
