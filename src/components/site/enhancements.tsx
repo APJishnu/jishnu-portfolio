@@ -86,11 +86,14 @@ export function Enhancements() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
+        const clamp = (v: number) => Math.max(-0.6, Math.min(0.6, v));
+        const x = clamp((e.clientX - r.left) / r.width - 0.5);
+        const y = clamp((e.clientY - r.top) / r.height - 0.5);
         el.classList.add("is-tilting");
         el.style.setProperty("--ry", `${(x * 10).toFixed(2)}deg`);
         el.style.setProperty("--rx", `${(-y * 8).toFixed(2)}deg`);
+        el.style.setProperty("--mx", x.toFixed(3));
+        el.style.setProperty("--my", y.toFixed(3));
       });
     };
     const onLeave = () => {
@@ -98,15 +101,32 @@ export function Enhancements() {
       el.classList.remove("is-tilting");
       el.style.setProperty("--rx", "0deg");
       el.style.setProperty("--ry", "0deg");
+      el.style.setProperty("--mx", "0");
+      el.style.setProperty("--my", "0");
     };
-    el.addEventListener("pointermove", onMove);
-    el.addEventListener("pointerleave", onLeave);
+    const zone = el.closest<HTMLElement>(".hero") ?? el;
+    zone.addEventListener("pointermove", onMove);
+    zone.addEventListener("pointerleave", onLeave);
     return () => {
       cancelAnimationFrame(frame);
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerleave", onLeave);
+      zone.removeEventListener("pointermove", onMove);
+      zone.removeEventListener("pointerleave", onLeave);
     };
   }, [pathname]);
+
+  // Spotlight: cards marked [data-spotlight] get a soft light that follows the pointer.
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-spotlight]");
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--sx", `${Math.round(e.clientX - r.left)}px`);
+      el.style.setProperty("--sy", `${Math.round(e.clientY - r.top)}px`);
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
+    return () => document.removeEventListener("pointermove", onMove);
+  }, []);
 
   // JSON ↔ layout linking.
   useEffect(() => {
