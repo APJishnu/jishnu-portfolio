@@ -1,9 +1,9 @@
 import { Download, Github, Linkedin, Mail } from "lucide-react";
-import Image from "next/image";
 
 import { CopyEmail } from "@/components/home/copy-email";
 import { StackExplorer } from "@/components/home/stack-explorer";
 import { Endpoint } from "@/components/response/endpoint";
+import { experience } from "@/content/experience";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { otherTools, skillGroups } from "@/content/skills";
@@ -31,23 +31,31 @@ export function Stack() {
 const isPlaceholder = (s: string) => s.startsWith("[");
 
 export function About() {
+  const previous = experience.find((e) => e.end !== null);
+  const facts = [
+    { label: "Based in", value: profile.location },
+    { label: "Currently", value: `${profile.current.title}, ${profile.current.company}` },
+    ...(previous ? [{ label: "Previously", value: `${previous.role}, ${previous.company}` }] : []),
+    { label: "Education", value: `${profile.education.qualification}, ${profile.education.institution} · ${profile.education.period}` },
+  ];
   return (
     <Endpoint id="about" index="04" path="/api/about" data={aboutResponse()} title="About">
       <div className="about">
-        <div className="about-photo">
-          <Image src={profile.photo.src} alt={profile.photo.alt} width={1254} height={1254} sizes="(min-width: 1024px) 360px, 70vw" />
-        </div>
         <div className="about-copy">
           {profile.about.map((p) => (
             <p key={p} className={isPlaceholder(p) ? "placeholder-text" : undefined}>
               {p}
             </p>
           ))}
-          <p className="about-edu">
-            <span className="label">Education</span>
-            {profile.education.qualification}, {profile.education.institution} · {profile.education.period}
-          </p>
         </div>
+        <dl className="about-facts">
+          {facts.map((f) => (
+            <div key={f.label}>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </Endpoint>
   );

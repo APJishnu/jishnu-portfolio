@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Moon, Search, Sun } from "lucide-react";
+import { ArrowUpRight, Github, Linkedin, Moon, Search, Sun } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -42,10 +42,11 @@ export function SiteNav() {
   return (
     <header className={`nav${scrolled ? " is-scrolled" : ""}`}>
       <div className="nav-inner container">
-        <Link href="/" className="brand" aria-label={`jishnuap.in — ${profile.name}, home`}>
-          <span className="brand-mark">
-            jishnuap<span>.in</span>
+        <Link href="/" className="brand">
+          <span className="brand-mono" aria-hidden="true">
+            J
           </span>
+          <span className="brand-name">{profile.name}</span>
         </Link>
 
         <nav className="nav-links" aria-label="Main">
@@ -57,16 +58,28 @@ export function SiteNav() {
         </nav>
 
         <div className="nav-actions">
-          <button type="button" className="palette-btn" onClick={openPalette} aria-label="Open command menu" aria-keyshortcuts="Meta+K Control+K">
-            <Search size={16} aria-hidden="true" />
-            <span className="palette-btn-text">Search</span>
-            <kbd>{mod} K</kbd>
+          <span className="nav-social">
+            <a className="icon-btn" href={profile.links.github} target="_blank" rel="noreferrer" aria-label="GitHub">
+              <Github size={19} aria-hidden="true" />
+            </a>
+            <a className="icon-btn" href={profile.links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
+              <Linkedin size={19} aria-hidden="true" />
+            </a>
+          </span>
+          <button
+            type="button"
+            className="icon-btn palette-btn"
+            onClick={openPalette}
+            aria-label="Search and jump"
+            aria-keyshortcuts="Meta+K Control+K"
+            title={`Search (${mod} K)`}
+          >
+            <Search size={18} aria-hidden="true" />
           </button>
           <ThemeToggle />
-          <a className="btn btn-sm btn-ghost nav-resume" href={profile.resume.href} download={profile.resume.filename}>
-            <Download size={16} aria-hidden="true" />
-            Resume
-          </a>
+          <Link className="btn btn-sm btn-primary nav-cta" href="/#contact">
+            Let’s talk <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
           <button type="button" className="icon-btn nav-menu" onClick={openPalette} aria-label="Search and jump">
             <Search size={20} aria-hidden="true" />
           </button>
