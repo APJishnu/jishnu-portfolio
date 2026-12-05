@@ -11,7 +11,6 @@ interface StackExplorerProps {
   groups: readonly { id: string; title: string; items: readonly string[] }[];
   projects: readonly { slug: string; title: string; tagline: string; stack: readonly string[] }[];
   other: readonly string[];
-  roles: readonly { id: string; company: string; role: string; stack: readonly string[] }[];
 }
 
 /**
@@ -22,7 +21,7 @@ interface StackExplorerProps {
  * skill opens a small bottom sheet with its projects instead. The sheet closes when
  * the Stack section leaves the screen.
  */
-export function StackExplorer({ groups, projects, other, roles }: StackExplorerProps) {
+export function StackExplorer({ groups, projects, other }: StackExplorerProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -30,13 +29,7 @@ export function StackExplorer({ groups, projects, other, roles }: StackExplorerP
   useEffect(() => setMounted(true), []);
   const active = hovered ?? pinned;
   const used = active ? projects.filter((p) => p.stack.includes(active)) : [];
-  const usedRoles = active ? roles.filter((r) => r.stack.includes(active)) : [];
   const pinnedUsed = pinned ? projects.filter((p) => p.stack.includes(pinned)) : [];
-  const pinnedRoles = pinned ? roles.filter((r) => r.stack.includes(pinned)) : [];
-  const summary = (skill: string, nP: number, nR: number) =>
-    nP + nR === 0
-      ? `${skill}: listed in my stack, not tied to a project here`
-      : `${skill} → ${[nP && `${nP} project${nP > 1 ? "s" : ""}`, nR && `${nR} role${nR > 1 ? "s" : ""}`].filter(Boolean).join(" · ")}`;
 
   useEffect(() => {
     const el = root.current;
@@ -57,8 +50,7 @@ export function StackExplorer({ groups, projects, other, roles }: StackExplorerP
             <h3 className="label">{g.title}</h3>
             <ul className="skill-list">
               {g.items.map((skill) => {
-                const count =
-                  projects.filter((p) => p.stack.includes(skill)).length + roles.filter((r) => r.stack.includes(skill)).length;
+                const count = projects.filter((p) => p.stack.includes(skill)).length;
                 return (
                   <li key={skill} style={{ ["--k" as string]: k++ }}>
                     <button
@@ -75,7 +67,7 @@ export function StackExplorer({ groups, projects, other, roles }: StackExplorerP
                       }}
                     >
                       {skill}
-                      {count > 0 && <span className="skill-count" aria-label={`, used in ${count} project${count > 1 ? "s" : ""} or role${count > 1 ? "s" : ""}`}>{count}</span>}
+                      {count > 0 && <span className="skill-count" aria-label={`, used in ${count} project${count > 1 ? "s" : ""}`}>{count}</span>}
                     </button>
                   </li>
                 );
@@ -90,23 +82,12 @@ export function StackExplorer({ groups, projects, other, roles }: StackExplorerP
 
       <div className="stack-projects">
         <p className="stack-status" aria-live="polite">
-          {active ? summary(active, used.length, usedRoles.length) : "Pick a skill to see where I used it"}
+          {active
+            ? used.length
+              ? `${active} → ${used.length} project${used.length > 1 ? "s" : ""}`
+              : `${active} → used at work, not in these projects`
+            : "Pick a skill to see where I used it"}
         </p>
-        <p className="label stack-sub">Roles</p>
-        <ul className="stack-roles">
-          {roles.map((r) => {
-            const match = active ? r.stack.includes(active) : false;
-            return (
-              <li key={r.id} className={`stack-project${match ? " is-match" : ""}`}>
-                <a href={`#role-${r.id}`}>
-                  <strong>{r.company}</strong>
-                  <span>{r.role}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="label stack-sub">Projects</p>
         <ul>
           {projects.map((p) => {
             const match = active ? p.stack.includes(active) : false;
@@ -127,27 +108,20 @@ export function StackExplorer({ groups, projects, other, roles }: StackExplorerP
         <div className="stack-sheet-head">
           <p aria-live="polite">
             <b>{pinned}</b>
-            <span>{pinned ? summary(pinned, pinnedUsed.length, pinnedRoles.length).replace(`${pinned} → `, "").replace(`${pinned}: `, "") : ""}</span>
+            <span>
+              {pinnedUsed.length
+                ? `${pinnedUsed.length} project${pinnedUsed.length > 1 ? "s" : ""}`
+                : "used at work, not in these projects"}
+            </span>
           </p>
           <button type="button" className="icon-btn" aria-label="Close project list" onClick={() => setPinned(null)}>
             <X size={18} aria-hidden="true" />
           </button>
         </div>
-        {pinnedRoles.length + pinnedUsed.length > 0 && (
+        {pinnedUsed.length > 0 && (
           <ul className="stack-sheet-list">
-            {pinnedRoles.map((r, i) => (
-              <li key={`${pinned}-${r.id}`} style={{ ["--k" as string]: i }}>
-                <a href={`#role-${r.id}`} onClick={() => setPinned(null)}>
-                  <span>
-                    <strong>{r.company}</strong>
-                    <small>{r.role}</small>
-                  </span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </a>
-              </li>
-            ))}
             {pinnedUsed.map((p, i) => (
-              <li key={`${pinned}-${p.slug}`} style={{ ["--k" as string]: i + pinnedRoles.length }}>
+              <li key={`${pinned}-${p.slug}`} style={{ ["--k" as string]: i }}>
                 <Link href={`/work/${p.slug}`}>
                   <span>
                     <strong>{p.title}</strong>

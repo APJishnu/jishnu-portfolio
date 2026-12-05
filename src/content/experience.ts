@@ -7,7 +7,6 @@ export interface ExperienceEntry {
   end: string | null; // null = present
   /** One line: what you owned there. */
   owned: string;
-  /** Impact bullets: start with a verb; wrap the key result in **double asterisks**. */
   highlights: readonly string[];
   stack: readonly string[];
   /** Slug of a project on this site you worked on there. */
@@ -24,9 +23,9 @@ export const experience: readonly ExperienceEntry[] = [
     end: null,
     owned: "Frontend of the Okinawa Navi admin application — forms, tables, media uploads and editing flows.",
     highlights: [
-      "Build **reusable components, data tables and content-editing screens** in Next.js, TypeScript and Material UI.",
-      "Handle **server state with TanStack Query** and form state and validation with React Hook Form and Yup.",
-      "Integrate backend APIs and **ship features** on Next.js, React, PHP and Laravel codebases.",
+      "Build reusable components, data tables and content-editing screens in Next.js, TypeScript and Material UI.",
+      "Handle server state with TanStack Query and form state and validation with React Hook Form and Yup.",
+      "Integrate backend APIs and ship features on Next.js, React, PHP and Laravel codebases.",
     ],
     stack: ["Next.js", "TypeScript", "Material UI", "TanStack Query", "React Hook Form", "Laravel"],
     project: "okinawa-navi",
@@ -40,10 +39,10 @@ export const experience: readonly ExperienceEntry[] = [
     end: "2025-12",
     owned: "Product features end to end — REST APIs, auth and access control, payments, and real-time updates on VoteFriar.",
     highlights: [
-      "Added **real-time result updates** to VoteFriar with Server-Sent Events, across frontend and backend.",
-      "Designed and integrated **REST APIs** on Node.js, Express, MongoDB and PostgreSQL.",
-      "Implemented **JWT authentication and role-based access control**.",
-      "Integrated **Razorpay**: order creation, payment processing and webhook handling.",
+      "Added real-time result updates to VoteFriar with Server-Sent Events, across frontend and backend.",
+      "Designed and integrated REST APIs on Node.js, Express, MongoDB and PostgreSQL.",
+      "Implemented JWT authentication and role-based access control.",
+      "Integrated Razorpay: order creation, payment processing and webhook handling.",
     ],
     stack: ["Next.js", "Node.js", "Express", "MongoDB", "PostgreSQL", "Razorpay"],
     project: "votefriar",

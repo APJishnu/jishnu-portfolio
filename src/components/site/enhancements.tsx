@@ -9,7 +9,7 @@ import { prefersReducedMotion } from "@/lib/client-actions";
  * Small, dependency-free progressive enhancements. The page is complete and
  * readable without any of this running.
  *  - [data-reveal]      → adds .is-visible when scrolled into view
-
+ *  - [data-magnetic]    → element leans toward the pointer (fine pointers only)
  *  - [data-link-scope]  → hovering/tapping a [data-link=key] lights up every
  *                         element with the same key inside the scope
  *  - toast events       → one polite status toast
@@ -19,66 +19,114 @@ export function Enhancements() {
   const [toastState, setToastState] = useState<{ message: string; status: string; n: number } | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
-  // Drop the load-intro flag once the choreography has played, so it never replays on client navigation.
+  // Drop the first-visit intro flag once it has played, so it never replays on client navigation.
   useEffect(() => {
-    const t = window.setTimeout(() => delete document.documentElement.dataset.intro, 1400);
+    const t = window.setTimeout(() => delete document.documentElement.dataset.intro, 3200);
     return () => window.clearTimeout(t);
   }, []);
 
-  // Finish a pending view transition once the new route has rendered.
-  useEffect(() => {
-    window.__vtDone?.();
-  }, [pathname]);
-
   // Scroll reveal — re-scan on every route change.
-  //  - Anything already on screen (or above it) is never hidden.
-  //  - Below the fold, [data-reveal] blocks wait (.reveal-wait) and reveal once,
-  //    when their top passes 85% of the viewport; children stagger 60ms (--ri).
-  //  - No JS, no IntersectionObserver, or reduced motion: nothing is ever hidden.
   useEffect(() => {
     const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-visible)"));
-    const show = (el: HTMLElement) => el.classList.add("is-visible");
     if (!("IntersectionObserver" in window) || prefersReducedMotion()) {
-      els.forEach(show);
+      els.forEach((el) => el.classList.add("is-visible"));
       return;
     }
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const el = e.target as HTMLElement;
-          el.classList.remove("reveal-wait");
-          el.classList.add("reveal-in");
-          show(el);
-          io.unobserve(el);
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            io.unobserve(e.target);
+          }
         }
       },
-      { rootMargin: "0px 0px -15% 0px", threshold: 0 },
-    );
-    const limit = window.innerHeight * 0.9;
-    for (const el of els) {
-      if (el.getBoundingClientRect().top < limit) {
-        show(el);
-        continue;
-      }
-      Array.from(el.children).forEach((c, i) => (c as HTMLElement).style.setProperty("--ri", String(i)));
-      el.classList.add("reveal-wait");
-      io.observe(el);
-    }
-    return () => io.disconnect();
-  }, [pathname]);
-
-  // [data-spy]: the block crossing the middle of the viewport gets .is-active.
-  useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>("[data-spy]");
-    if (!els.length || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.target.classList.toggle("is-active", e.isIntersecting)),
-      { rootMargin: "-40% 0px -55% 0px" },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0 },
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [pathname]);
+
+  // Magnetic buttons.
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || prefersReducedMotion()) return;
+    let current: HTMLElement | null = null;
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-magnetic]");
+      if (current && current !== el) {
+        current.style.transform = "";
+        current = null;
+      }
+      if (!el) return;
+      current = el;
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      el.style.transform = `translate(${dx * 6}px, ${dy * 4}px)`;
+    };
+    const onLeave = () => {
+      if (current) current.style.transform = "";
+      current = null;
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerleave", onLeave);
+    return () => {
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
+  // Hero photo card tilts toward the pointer (fine pointers only).
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || prefersReducedMotion()) return;
+    const el = document.querySelector<HTMLElement>("[data-tilt]");
+    if (!el) return;
+    let frame = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const clamp = (v: number) => Math.max(-0.6, Math.min(0.6, v));
+        const x = clamp((e.clientX - r.left) / r.width - 0.5);
+        const y = clamp((e.clientY - r.top) / r.height - 0.5);
+        el.classList.add("is-tilting");
+        el.style.setProperty("--ry", `${(x * 10).toFixed(2)}deg`);
+        el.style.setProperty("--rx", `${(-y * 8).toFixed(2)}deg`);
+        el.style.setProperty("--mx", x.toFixed(3));
+        el.style.setProperty("--my", y.toFixed(3));
+      });
+    };
+    const onLeave = () => {
+      cancelAnimationFrame(frame);
+      el.classList.remove("is-tilting");
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+      el.style.setProperty("--mx", "0");
+      el.style.setProperty("--my", "0");
+    };
+    const zone = el.closest<HTMLElement>(".hero") ?? el;
+    zone.addEventListener("pointermove", onMove);
+    zone.addEventListener("pointerleave", onLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      zone.removeEventListener("pointermove", onMove);
+      zone.removeEventListener("pointerleave", onLeave);
+    };
+  }, [pathname]);
+
+  // Spotlight: cards marked [data-spotlight] get a soft light that follows the pointer.
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>("[data-spotlight]");
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--sx", `${Math.round(e.clientX - r.left)}px`);
+      el.style.setProperty("--sy", `${Math.round(e.clientY - r.top)}px`);
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
+    return () => document.removeEventListener("pointermove", onMove);
+  }, []);
 
   // JSON ↔ layout linking.
   useEffect(() => {

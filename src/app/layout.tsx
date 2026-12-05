@@ -7,6 +7,7 @@ import { CommandPalette } from "@/components/site/command-palette";
 import { Enhancements } from "@/components/site/enhancements";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteNav } from "@/components/site/nav";
+import { TabBar } from "@/components/site/tab-bar";
 import { profile } from "@/content/profile";
 
 // "optional": if Geist isn't ready within ~100ms on a slow first visit, keep the
@@ -31,15 +32,15 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F7F4" },
-    { media: "(prefers-color-scheme: dark)", color: "#0E0F11" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F5F0" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A0E0E" },
   ],
   colorScheme: "light dark",
   viewportFit: "cover",
 };
 
-/** Runs before first paint: theme (dark unless you chose light, so no flash), JS flag, load-intro flag. */
-const bootScript = `(function(){try{var d=document.documentElement,t=localStorage.getItem("theme");d.dataset.theme=t==="light"?"light":"dark";d.classList.add("js");d.dataset.intro=""}catch(e){document.documentElement.dataset.theme="dark"}})()`;
+/** Runs before first paint: theme (no flash), JS flag, first-visit intro flag. */
+const bootScript = `(function(){try{var d=document.documentElement,s=localStorage,t=s.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.dataset.theme=t;d.classList.add("js");if(!s.getItem("seen")){d.dataset.intro="";s.setItem("seen","1")}}catch(e){}})()`;
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteNav />
         <main id="main" tabIndex={-1}>{children}</main>
         <SiteFooter />
+        <TabBar />
         <CommandPalette />
         <Enhancements />
       </body>

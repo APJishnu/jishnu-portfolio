@@ -1,15 +1,16 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 
-import { KindBadge } from "@/components/projects/parts";
+import { KindBadge, RequestPath } from "@/components/projects/parts";
 import { Endpoint } from "@/components/response/endpoint";
-import { TransitionLink } from "@/components/site/transition-link";
 import { ProjectVisual } from "@/components/visuals/project-visual";
 import { projects, type Project } from "@/content/projects";
+import { projectsResponse } from "@/lib/api";
 
 function Panel({ project, n }: { project: Project; n: number }) {
   return (
-    <li className={`panel${project.featured ? " is-featured" : ""}`} data-reveal data-vt-card>
-      <div className="panel-visual" data-vt-shot>
+    <li className={`panel${project.featured ? " is-featured" : ""}`} style={{ ["--n" as string]: n }} data-reveal>
+      <div className="panel-visual">
         <ProjectVisual project={project} priority={false} />
       </div>
       <div className="panel-info">
@@ -20,7 +21,7 @@ function Panel({ project, n }: { project: Project; n: number }) {
             <span className="meta-period">{project.period}</span>
           </div>
           <h3 className="panel-title">
-            <TransitionLink href={`/work/${project.slug}`}>{project.title}</TransitionLink>
+            <Link href={`/work/${project.slug}`}>{project.title}</Link>
           </h3>
           <p className="panel-tagline">{project.tagline}</p>
           <p className="panel-problem">{project.problem}</p>
@@ -30,12 +31,13 @@ function Panel({ project, n }: { project: Project; n: number }) {
             <span className="label">My part</span>
             {project.role}
           </p>
+          <RequestPath layers={project.architecture.slice(0, 3)} />
           <div className="panel-actions">
-            <TransitionLink className="btn btn-ink btn-sm" href={`/work/${project.slug}`} aria-label={`${project.title} case study`}>
+            <Link className="btn btn-primary btn-sm" href={`/work/${project.slug}`} data-magnetic>
               Case study <ArrowRight size={16} aria-hidden="true" />
-            </TransitionLink>
+            </Link>
             {project.liveUrl && (
-              <a className="btn btn-ghost btn-sm" href={project.liveUrl} target="_blank" rel="noreferrer">
+              <a className="btn btn-ghost btn-sm" href={project.liveUrl} target="_blank" rel="noreferrer" data-magnetic>
                 Live site <ArrowUpRight size={16} aria-hidden="true" />
               </a>
             )}
@@ -52,7 +54,8 @@ export function Work() {
     <Endpoint
       id="work"
       index="01"
-      api={{ path: "/api/projects" }}
+      path="/api/projects"
+      data={projectsResponse()}
       title="Selected work"
       lead="One product I built and run on my own, two company products I worked on, and one personal build."
       layout="stack"

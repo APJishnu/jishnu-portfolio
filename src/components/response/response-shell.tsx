@@ -1,99 +1,127 @@
 "use client";
 
 import { Braces, LayoutTemplate } from "lucide-react";
-import { Fragment, useCallback, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { JsonView } from "./json-view";
+
+type Status = { state: "idle" } | { state: "ok"; code: number; ms: number } | { state: "error" };
 
 interface ResponseShellProps {
   id: string;
   index?: string;
-  title: string;
+  path: string;
+  bytes: string;
+  title: ReactNode;
   lead?: ReactNode;
   /** "side": sticky header column + content column. "stack": header above full-width content. */
   layout?: "side" | "stack";
   className?: string;
-  /** Only the Work section passes this: it adds a "View as JSON" toggle for that endpoint. */
-  api?: { path: string };
   children: ReactNode;
 }
 
-/** Splits a heading into words that rise in; spaces stay outside the inline-blocks so they never collapse. */
-function Words({ text }: { text: string }) {
-  const words = text.split(" ");
-  return (
-    <span aria-hidden="true">
-      {words.map((w, i) => (
-        <Fragment key={i}>
-          <span className="word">
-            <span style={{ ["--w" as string]: i }}>{w}</span>
-          </span>
-          {i < words.length - 1 ? " " : null}
-        </Fragment>
-      ))}
-    </span>
-  );
-}
-
-export function ResponseShell({ id, index, title, lead, layout = "side", className = "", api, children }: ResponseShellProps) {
+/**
+ * A section that is a rendered API response.
+ * - When it scrolls into view it makes one real request to its endpoint and shows the measured status.
+ * - "View JSON" swaps the rendered content for the body of that same request.
+ */
+export function ResponseShell({ id, index, path, bytes, title, lead, layout = "side", className = "", children }: ResponseShellProps) {
   const [showRaw, setShowRaw] = useState(false);
+  const [status, setStatus] = useState<Status>({ state: "idle" });
   const [body, setBody] = useState<unknown>(undefined);
-  const [failed, setFailed] = useState(false);
   const inflight = useRef<Promise<void> | null>(null);
+  const rootRef = useRef<HTMLElement>(null);
   const panelId = useId();
 
   const request = useCallback(() => {
-    if (!api || inflight.current) return inflight.current;
-    inflight.current = fetch(api.path, { headers: { Accept: "application/json" } })
-      .then(async (res) => setBody(await res.json()))
+    if (inflight.current) return inflight.current;
+    const t0 = performance.now();
+    inflight.current = fetch(path, { headers: { Accept: "application/json" } })
+      .then(async (res) => {
+        const json: unknown = await res.json();
+        setStatus({ state: "ok", code: res.status, ms: Math.max(1, Math.round(performance.now() - t0)) });
+        setBody(json);
+      })
       .catch(() => {
-        setFailed(true);
+        setStatus({ state: "error" });
         inflight.current = null;
       });
     return inflight.current;
-  }, [api]);
+  }, [path]);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        void request();
+      },
+      { rootMargin: "0px 0px -20% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [request]);
 
   return (
-    <section id={id} className={`section section-${layout} container ${className}`} aria-labelledby={`${id}-title`} data-reveal>
+    <section id={id} ref={rootRef} className={`section section-${layout} container ${className}`} aria-labelledby={`${id}-title`} data-reveal>
       <header className="section-head">
-        {index && (
-          <span className="section-index" aria-hidden="true">
-            {index}
-          </span>
-        )}
-        <h2 className="section-title" id={`${id}-title`} aria-label={title}>
-          <Words text={title} />
+        {index && <span className="section-index" aria-hidden="true">{index}</span>}
+        <h2 className="section-title" id={`${id}-title`}>
+          {typeof title === "string"
+            ? title.split(" ").map((word, i, all) => (
+                <span key={i} className="word">
+                  <span style={{ ["--w" as string]: i }}>{word}</span>
+                  {i < all.length - 1 ? " " : ""}
+                </span>
+              ))
+            : title}
         </h2>
         {lead && <p className="section-lead">{lead}</p>}
-        {api && (
-          <div className="req-mini">
-            <button
-              type="button"
-              className="req-toggle"
-              aria-pressed={showRaw}
-              aria-controls={panelId}
-              onClick={() => {
-                if (!showRaw) void request();
-                setShowRaw((v) => !v);
-              }}
-            >
-              {showRaw ? <LayoutTemplate size={15} aria-hidden="true" /> : <Braces size={15} aria-hidden="true" />}
-              {showRaw ? "View as page" : "View as JSON"}
-            </button>
-          </div>
-        )}
+        <div className="req-mini">
+          <span className="req-method">GET</span>
+          <code className="req-path">{path}</code>
+          <span className={`req-status is-${status.state}`} aria-live="polite">
+            {status.state === "idle" && (
+              <>
+                <span className="req-pending" aria-hidden="true" />
+                <span className="sr-only">Requesting</span>
+              </>
+            )}
+            {status.state === "ok" && (
+              <>
+                <b>{status.code}</b> {status.ms} ms · {bytes}
+              </>
+            )}
+            {status.state === "error" && "offline"}
+          </span>
+          <button
+            type="button"
+            className="req-toggle"
+            aria-pressed={showRaw}
+            aria-controls={panelId}
+            onClick={() => {
+              if (!showRaw) void request();
+              setShowRaw((v) => !v);
+            }}
+          >
+            {showRaw ? <LayoutTemplate size={15} aria-hidden="true" /> : <Braces size={15} aria-hidden="true" />}
+            {showRaw ? "View page" : "View JSON"}
+          </button>
+        </div>
       </header>
 
       <div id={panelId} className="section-body">
-        {showRaw && api ? (
+        {showRaw ? (
           <div className="response-raw" key="raw">
             {body === undefined ? (
-              <p className="response-loading">{failed ? "Couldn’t reach the endpoint." : "Loading…"}</p>
+              <p className="response-loading">{status.state === "error" ? "Couldn’t reach the endpoint." : "Waiting for response…"}</p>
             ) : (
               <JsonView data={body} className="json-stream" />
             )}
-            <a className="response-open u-link" href={api.path} target="_blank" rel="noreferrer">
-              Open {api.path} in a new tab ↗
+            <a className="response-open" href={path} target="_blank" rel="noreferrer">
+              Open {path} in a new tab ↗
             </a>
           </div>
         ) : (

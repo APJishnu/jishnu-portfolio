@@ -13,18 +13,33 @@ export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-mo
  * Switch theme. Where View Transitions are supported (and motion is allowed),
  * the new theme spreads as a circle from the control that triggered it.
  */
-/** Switch theme with a short (200ms) colour cross-fade; instant under reduced motion. */
-export function toggleTheme() {
+export function toggleTheme(origin?: { x: number; y: number }) {
   const next: Theme = currentTheme() === "dark" ? "light" : "dark";
-  const root = document.documentElement;
-  const animate = !prefersReducedMotion();
-  if (animate) root.classList.add("theme-anim");
-  root.dataset.theme = next;
-  try {
-    localStorage.setItem("theme", next);
-  } catch {}
-  window.dispatchEvent(new CustomEvent("themechange", { detail: next }));
-  if (animate) window.setTimeout(() => root.classList.remove("theme-anim"), 260);
+  const apply = () => {
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+    window.dispatchEvent(new CustomEvent("themechange", { detail: next }));
+  };
+
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
+  if (!doc.startViewTransition || prefersReducedMotion()) {
+    apply();
+    return;
+  }
+  const x = origin?.x ?? window.innerWidth - 40;
+  const y = origin?.y ?? 32;
+  const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  const transition = doc.startViewTransition(apply);
+  transition.ready
+    .then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
+      );
+    })
+    .catch(() => {});
 }
 
 export function toast(message: string, status = "200") {
@@ -53,7 +68,7 @@ export async function copyEmail() {
     ok = legacyCopy(profile.email);
   }
   if (ok) {
-    toast("Email copied", "201");
+    toast(`Copied ${profile.email}`, "201");
     haptic(12);
   }
   else toast(`Couldn’t copy — email is ${profile.email}`, "500");
