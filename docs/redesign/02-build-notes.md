@@ -108,6 +108,30 @@ Lighthouse (mobile, clean production build): `/`, `/work/revalo`, `/work/votefri
 
 Note: `next dev` and `next build` share `.next/`. Running both at once corrupts the build: static files return 400 and the page renders unstyled. Stop the dev server, or build from a copy, before measuring.
 
+## v4: "Backwater", minimal surfaces, reference layout
+
+- **Palette "Backwater"** (a Kerala dusk): paper `#F6F5F0`, ink `#0E1615`, lagoon teal accent `#0A6A66`,
+  plus palm jade `#2D7F5E` and saffron `#B4601A` used only inside one gradient (`--grad`).
+  Dark: `#0A0E0E` / `#EAEEEA` / `#4FD1BE`, jade `#93D58F`, saffron `#F2B35B`.
+  Contrast: light fg 16.8, muted 6.2, accent 5.9 (white on accent 6.4); dark fg 16.6, muted 7.6, accent 10.3.
+  Jade and saffron are below 4.5 on paper, so they only appear in large text (the role word) and decoration.
+- **Minimal surfaces**: hairline borders on cards, chips, toggles, tabs, footer and section dividers are gone.
+  Cards use soft elevation (`--shadow-sm/md/lg`), chips and toggles use a tinted fill (`--sunken`).
+- **Nav**: gradient "J" monogram and name, centred links in a soft pill, GitHub/LinkedIn (≥1200px),
+  search, theme, and a "Let’s talk" button (≥1024px). The Resume button moved to the hero ("Download CV").
+- **Hero** (following the reference layout): status pill (current company + city; the availability label shows only
+  if `profile.availability.show` is turned on), name, role with the gradient word, pitch, two actions, three facts
+  computed from content (years, companies, live products). On the right: a slanted photo card on a gradient plate
+  that tilts toward the pointer, a "Revalo is live" chip and the floating `/api/jishnu` response card.
+- **Highlights** (new, under the hero): Tech stack card with logo tiles (simple-icons, CC0; monochrome, brand colour
+  on hover) and a Focus areas card (`profile.focus`).
+- **About** no longer repeats the photo: copy + a facts card (based in, currently, previously, education).
+- Not used from the reference on purpose: "6+ projects delivered" (not true: 4 projects are shown) and
+  "Available for new opportunities" (needs your confirmation, see `profile.availability`).
+- Favicon / apple icon: gradient squircle with "J". OG cards and `themeColor` use the new palette.
+- Lighthouse (mobile, local production build): home 100/100/100/100, LCP 1.2 s, CLS 0;
+  /work/revalo 100/100/100/100, LCP 1.9 s, CLS 0.
+
 ## Changelog
 
 - **New concept:** "Request → Response". Name-first hero with a linked live JSON panel. Each section is a real endpoint with measured status and a "View response" toggle.
