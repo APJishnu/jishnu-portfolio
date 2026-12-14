@@ -8,7 +8,6 @@ import { CommandPalette } from "@/components/site/command-palette";
 import { Enhancements } from "@/components/site/enhancements";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteNav } from "@/components/site/nav";
-import { Parallax } from "@/components/site/parallax";
 import { profile } from "@/content/profile";
 
 // "optional": if Geist isn't ready within ~100ms on a slow first visit, keep the
@@ -72,7 +71,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteFooter />
         <CommandPalette />
         <Enhancements />
-        <Parallax />
       </body>
     </html>
   );
