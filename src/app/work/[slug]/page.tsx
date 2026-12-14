@@ -8,6 +8,7 @@ import { Endpoint } from "@/components/response/endpoint";
 import { ProjectVisual } from "@/components/visuals/project-visual";
 import { getProject, projects } from "@/content/projects";
 import { projectResponse } from "@/lib/api";
+import { isNote, withoutNotes } from "@/lib/notes";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -33,7 +34,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const isPlaceholder = (s: string) => s.includes("[ADD");
 
 export default async function CaseStudy({ params }: Props) {
   const { slug } = await params;
@@ -52,7 +52,7 @@ export default async function CaseStudy({ params }: Props) {
         </Link>
         <div className="case-meta">
           <KindBadge project={project} />
-          <span className="meta-period">{project.period}</span>
+          {!isNote(project.period) && <span className="meta-period">{project.period}</span>}
         </div>
         <h1 className="case-title">{project.title}</h1>
         <p className="case-tagline">{project.tagline}</p>
@@ -101,22 +101,20 @@ export default async function CaseStudy({ params }: Props) {
         <section className="case-block">
           <h3 className="label">Challenges & decisions</h3>
           <div className="decisions">
-            {project.decisions.map((d) => (
-              <div key={d.title} className={`decision${isPlaceholder(d.title) ? " placeholder-text" : ""}`}>
-                <h4>{d.title}</h4>
-                <p>{d.detail}</p>
-              </div>
-            ))}
+            {project.decisions
+              .filter((d) => !isNote(d.title) && !isNote(d.detail))
+              .map((d) => (
+                <div key={d.title} className="decision">
+                  <h4>{d.title}</h4>
+                  <p>{d.detail}</p>
+                </div>
+              ))}
           </div>
         </section>
 
         <section className="case-block">
           <h3 className="label">Outcome</h3>
-          <p className="case-lede">
-            {project.outcome.split(/(\[ADD[^\]]*\])/).map((part, k) =>
-              part.startsWith("[ADD") ? <span key={k} className="placeholder-inline">{part}</span> : part,
-            )}
-          </p>
+          <p className="case-lede">{withoutNotes(project.outcome)}</p>
           <ul className="chips">
             {project.stack.map((s) => (
               <li key={s}>{s}</li>
@@ -127,11 +125,15 @@ export default async function CaseStudy({ params }: Props) {
 
       <nav className="case-nav container" aria-label="More case studies">
         <Link href={`/work/${prev.slug}`} className="case-nav-link">
-          <span className="label"><ArrowLeft size={14} aria-hidden="true" /> Previous</span>
+          <span className="label">
+            <ArrowLeft size={14} aria-hidden="true" /> Previous
+          </span>
           <strong>{prev.title}</strong>
         </Link>
         <Link href={`/work/${next.slug}`} className="case-nav-link is-next">
-          <span className="label">Next <ArrowRight size={14} aria-hidden="true" /></span>
+          <span className="label">
+            Next <ArrowRight size={14} aria-hidden="true" />
+          </span>
           <strong>{next.title}</strong>
         </Link>
       </nav>

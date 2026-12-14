@@ -1,10 +1,9 @@
 import { About } from "@/components/dusk/about";
-import { Cta } from "@/components/dusk/cta";
+import { Contact } from "@/components/dusk/contact";
+import { Experience } from "@/components/dusk/experience";
 import { Hero } from "@/components/dusk/hero";
-import { Journey } from "@/components/dusk/journey";
-import { Process } from "@/components/dusk/process";
-import { Projects } from "@/components/dusk/projects";
-import { TechStack } from "@/components/dusk/tech-stack";
+import { Skills } from "@/components/dusk/skills";
+import { Work } from "@/components/dusk/work";
 import { projects } from "@/content/projects";
 
 export default function HomePage() {
@@ -12,12 +11,11 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <TechStack />
-      <Process />
-      <Projects projects={ordered} />
-      <Journey />
+      <Work projects={ordered} />
+      <Experience />
+      <Skills />
       <About />
-      <Cta />
+      <Contact />
     </>
   );
 }

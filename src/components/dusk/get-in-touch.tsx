@@ -43,12 +43,12 @@ export function GetInTouch() {
     <div ref={root} className="dk-touch">
       <button
         type="button"
-        className="dk-btn dk-btn-light dk-touch-btn"
+        className="dk-btn dk-btn-primary dk-touch-btn"
         aria-expanded={open}
         aria-controls="dk-touch-menu"
         onClick={() => setOpen((v) => !v)}
       >
-        <Send size={17} aria-hidden="true" /> Get in Touch
+        <Send size={17} aria-hidden="true" /> Get in touch
       </button>
 
       <div id="dk-touch-menu" className="dk-touch-menu" hidden={!open}>
